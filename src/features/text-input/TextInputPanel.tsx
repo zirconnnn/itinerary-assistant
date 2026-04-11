@@ -1,0 +1,115 @@
+import { useState } from 'react'
+import { Loader2 } from 'lucide-react'
+import { useItineraryStore } from '../../stores/itinerary-store'
+import { ProviderSelector } from '../llm-extract/ProviderSelector'
+import { ApiKeyInput } from '../llm-extract/ApiKeyInput'
+import { SAMPLE_ITINERARY } from '../workspace/SampleItinerary'
+import { extractLocations } from '../../services/llm/client'
+
+export function TextInputPanel() {
+  const {
+    sourceText,
+    setSourceText,
+    selectedProvider,
+    setSelectedProvider,
+    extractionStatus,
+    extractionError,
+    setExtracting,
+    setExtractionSuccess,
+    setExtractionError,
+  } = useItineraryStore()
+
+  const [apiKey, setApiKey] = useState('')
+
+  const charCount = sourceText.length
+  const isOverLimit = charCount > 5000
+  const canExtract = sourceText.trim().length > 0 && apiKey.trim().length > 0
+  const isExtracting = extractionStatus === 'extracting'
+  const isError = extractionStatus === 'error'
+
+  const handleExtract = async () => {
+    if (!canExtract || isExtracting) return
+    setExtracting()
+    try {
+      const locations = await extractLocations(sourceText, selectedProvider, apiKey)
+      setExtractionSuccess(locations)
+    } catch (err) {
+      setExtractionError(err instanceof Error ? err.message : '未知错误')
+    }
+  }
+
+  return (
+    <div className="relative flex h-full flex-col gap-6 p-6">
+      <div>
+        <h1 className="text-xl font-semibold text-gray-900">旅游攻略路线图</h1>
+        <p className="mt-2 text-sm text-gray-500">
+          在左侧粘贴攻略，AI 将提取地点并生成地图路线
+        </p>
+      </div>
+
+      <div className="flex flex-col gap-4">
+        <div className="relative">
+          <textarea
+            value={sourceText}
+            onChange={(e) => setSourceText(e.target.value)}
+            placeholder="在此粘贴你的旅游攻略..."
+            className="w-full min-h-[200px] resize-y rounded-xl bg-[#F9FAFB] p-4 text-base leading-relaxed outline-none ring-1 ring-inset ring-gray-200 placeholder:text-gray-400 focus:ring-2 focus:ring-[#2563EB]"
+          />
+          <div
+            className={[
+              'absolute bottom-3 right-3 text-xs',
+              isOverLimit ? 'text-[#F59E0B]' : 'text-gray-400',
+            ].join(' ')}
+          >
+            {charCount} / 5000
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setSourceText(SAMPLE_ITINERARY)}
+          className="self-start rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-50"
+        >
+          填入示例攻略
+        </button>
+      </div>
+
+      <div className="flex flex-col gap-3">
+        <label className="text-sm font-semibold text-gray-700">选择模型提供商</label>
+        <ProviderSelector value={selectedProvider} onChange={setSelectedProvider} />
+      </div>
+
+      <div className="flex flex-col gap-3">
+        <label className="text-sm font-semibold text-gray-700">API Key</label>
+        <ApiKeyInput provider={selectedProvider} value={apiKey} onChange={setApiKey} />
+      </div>
+
+      <button
+        type="button"
+        disabled={!canExtract || isExtracting}
+        onClick={handleExtract}
+        className={[
+          'mt-auto w-full rounded-lg py-3 text-base font-semibold text-white transition-colors',
+          canExtract && !isExtracting
+            ? 'bg-[#2563EB] hover:bg-blue-700'
+            : 'bg-gray-300 cursor-not-allowed',
+        ].join(' ')}
+      >
+        {isExtracting ? '提取中...' : '提取地点'}
+      </button>
+
+      {isError && (
+        <p className="text-sm text-[#DC2626]">
+          提取失败：{extractionError}。请检查 API Key 和网络连接后重试。
+        </p>
+      )}
+
+      {isExtracting && (
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#F9FAFB]/90">
+          <Loader2 className="h-8 w-8 animate-spin text-[#2563EB]" />
+          <p className="mt-3 text-base font-semibold text-gray-700">正在提取地点，请稍候...</p>
+        </div>
+      )}
+    </div>
+  )
+}
