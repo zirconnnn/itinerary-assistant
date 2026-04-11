@@ -5,7 +5,6 @@ import { LocationCardList } from './features/location-manage/LocationCardList'
 
 function App() {
   const {
-    extractionStatus,
     extractedLocations,
     confirmLocations,
     resetExtraction,
