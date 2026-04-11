@@ -28,7 +28,7 @@ describe('LLM client', () => {
     expect(prompt).toContain('JSON')
   })
 
-  it('extractLocations delegates to the correct driver', async () => {
+  it('extractLocations delegates to the correct driver and injects ids', async () => {
     const mockExtract = vi.fn().mockResolvedValue([
       { name: '大理古城', order: 1, day: 1, region: '云南大理' },
     ])
@@ -37,7 +37,9 @@ describe('LLM client', () => {
     const result = await extractLocations('大理古城', 'openai', 'sk-test')
 
     expect(mockExtract).toHaveBeenCalledWith('大理古城', 'sk-test')
-    expect(result).toEqual([{ name: '大理古城', order: 1, day: 1, region: '云南大理' }])
+    expect(result).toHaveLength(1)
+    expect(result[0]).toMatchObject({ name: '大理古城', order: 1, day: 1, region: '云南大理' })
+    expect(typeof result[0].id).toBe('string')
 
     vi.restoreAllMocks()
   })

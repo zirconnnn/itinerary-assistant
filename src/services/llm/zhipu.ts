@@ -1,11 +1,11 @@
-import type { ExtractedLocation } from '../../types'
+import type { RawExtractedLocation } from '../../types'
 import type { LlmDriver } from './types'
 import { buildExtractionPrompt, extractionSchema } from './prompt'
 
 const ZHIPU_BASE = 'https://open.bigmodel.cn/api/paas/v4'
 
 export const zhipuDriver: LlmDriver = {
-  async extractLocations(text: string, apiKey: string): Promise<ExtractedLocation[]> {
+  async extractLocations(text: string, apiKey: string): Promise<RawExtractedLocation[]> {
     const response = await fetch(`${ZHIPU_BASE}/chat/completions`, {
       method: 'POST',
       headers: {
@@ -42,7 +42,7 @@ export const zhipuDriver: LlmDriver = {
     }
 
     return parsed.locations
-      .map((loc: unknown) => loc as ExtractedLocation)
-      .sort((a: ExtractedLocation, b: ExtractedLocation) => a.order - b.order)
+      .map((loc: unknown) => loc as RawExtractedLocation)
+      .sort((a: RawExtractedLocation, b: RawExtractedLocation) => a.order - b.order)
   },
 }

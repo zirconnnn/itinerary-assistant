@@ -1,9 +1,12 @@
 export interface ExtractedLocation {
+  id: string
   name: string
   order: number
   day: number
   region: string
 }
+
+export type RawExtractedLocation = Omit<ExtractedLocation, 'id'>
 
 export type ExtractionStatus = 'idle' | 'extracting' | 'success' | 'error'
 

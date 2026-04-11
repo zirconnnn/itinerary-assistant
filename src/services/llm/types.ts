@@ -1,5 +1,5 @@
-import type { ExtractedLocation } from '../../types'
+import type { RawExtractedLocation } from '../../types'
 
 export interface LlmDriver {
-  extractLocations(text: string, apiKey: string): Promise<ExtractedLocation[]>
+  extractLocations(text: string, apiKey: string): Promise<RawExtractedLocation[]>
 }

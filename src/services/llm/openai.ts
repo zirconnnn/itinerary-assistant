@@ -1,10 +1,10 @@
 import OpenAI from 'openai'
-import type { ExtractedLocation } from '../../types'
+import type { RawExtractedLocation } from '../../types'
 import type { LlmDriver } from './types'
 import { buildExtractionPrompt, extractionSchema } from './prompt'
 
 export const openaiDriver: LlmDriver = {
-  async extractLocations(text: string, apiKey: string): Promise<ExtractedLocation[]> {
+  async extractLocations(text: string, apiKey: string): Promise<RawExtractedLocation[]> {
     const client = new OpenAI({ apiKey, dangerouslyAllowBrowser: true })
     const completion = await client.chat.completions.create({
       model: 'gpt-4o',
@@ -30,7 +30,7 @@ export const openaiDriver: LlmDriver = {
     }
 
     return parsed.locations
-      .map((loc: unknown) => loc as ExtractedLocation)
-      .sort((a: ExtractedLocation, b: ExtractedLocation) => a.order - b.order)
+      .map((loc: unknown) => loc as RawExtractedLocation)
+      .sort((a: RawExtractedLocation, b: RawExtractedLocation) => a.order - b.order)
   },
 }

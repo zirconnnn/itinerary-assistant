@@ -1,10 +1,10 @@
 import Anthropic from '@anthropic-ai/sdk'
-import type { ExtractedLocation } from '../../types'
+import type { RawExtractedLocation } from '../../types'
 import type { LlmDriver } from './types'
 import { buildExtractionPrompt, extractionSchema } from './prompt'
 
 export const anthropicDriver: LlmDriver = {
-  async extractLocations(text: string, apiKey: string): Promise<ExtractedLocation[]> {
+  async extractLocations(text: string, apiKey: string): Promise<RawExtractedLocation[]> {
     const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true })
     const response = await client.beta.messages.create({
       model: 'claude-sonnet-4-5-20250929',
@@ -29,7 +29,7 @@ export const anthropicDriver: LlmDriver = {
     }
 
     return parsed.locations
-      .map((loc: unknown) => loc as ExtractedLocation)
-      .sort((a: ExtractedLocation, b: ExtractedLocation) => a.order - b.order)
+      .map((loc: unknown) => loc as RawExtractedLocation)
+      .sort((a: RawExtractedLocation, b: RawExtractedLocation) => a.order - b.order)
   },
 }
