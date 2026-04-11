@@ -8,6 +8,11 @@ export interface ItineraryActions {
   setExtractionError: (error: string) => void
   setSelectedProvider: (provider: LlmProvider) => void
   resetExtraction: () => void
+  updateLocationName: (id: string, name: string) => void
+  deleteLocation: (id: string) => void
+  reorderLocations: (locations: ExtractedLocation[]) => void
+  confirmLocations: () => void
+  resetConfirmation: () => void
 }
 
 interface State extends ItineraryActions {
@@ -16,6 +21,8 @@ interface State extends ItineraryActions {
   extractedLocations: ExtractedLocation[] | null
   extractionError: string | null
   selectedProvider: LlmProvider
+  confirmationStatus: 'idle' | 'confirmed'
+  confirmedLocations: ExtractedLocation[] | null
 }
 
 export const useItineraryStore = create<State>((set) => ({
@@ -24,6 +31,8 @@ export const useItineraryStore = create<State>((set) => ({
   extractedLocations: null,
   extractionError: null,
   selectedProvider: 'openai',
+  confirmationStatus: 'idle',
+  confirmedLocations: null,
 
   setSourceText: (text: string) => set({ sourceText: text }),
 
@@ -44,5 +53,42 @@ export const useItineraryStore = create<State>((set) => ({
       extractionStatus: 'idle',
       extractedLocations: null,
       extractionError: null,
+      confirmationStatus: 'idle',
+      confirmedLocations: null,
+    }),
+
+  updateLocationName: (id: string, name: string) =>
+    set((state) => {
+      if (!state.extractedLocations) return state
+      const next = state.extractedLocations.map((loc) =>
+        loc.id === id ? { ...loc, name } : loc
+      )
+      return { extractedLocations: next }
+    }),
+
+  deleteLocation: (id: string) =>
+    set((state) => {
+      if (!state.extractedLocations) return state
+      const next = state.extractedLocations
+        .filter((loc) => loc.id !== id)
+        .map((loc, i) => ({ ...loc, order: i + 1 }))
+      return { extractedLocations: next }
+    }),
+
+  reorderLocations: (locations: ExtractedLocation[]) =>
+    set({
+      extractedLocations: locations.map((loc, i) => ({ ...loc, order: i + 1 })),
+    }),
+
+  confirmLocations: () =>
+    set((state) => ({
+      confirmationStatus: 'confirmed',
+      confirmedLocations: state.extractedLocations,
+    })),
+
+  resetConfirmation: () =>
+    set({
+      confirmationStatus: 'idle',
+      confirmedLocations: null,
     }),
 }))

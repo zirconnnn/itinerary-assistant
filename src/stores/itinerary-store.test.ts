@@ -9,6 +9,8 @@ describe('useItineraryStore', () => {
     expect(state.extractedLocations).toBeNull()
     expect(state.extractionError).toBeNull()
     expect(state.selectedProvider).toBe('openai')
+    expect(state.confirmationStatus).toBe('idle')
+    expect(state.confirmedLocations).toBeNull()
   })
 
   it('setSourceText updates sourceText', () => {
@@ -25,7 +27,7 @@ describe('useItineraryStore', () => {
 
   it('setExtractionSuccess changes status and stores locations', () => {
     const locations = [
-      { name: '大理古城', order: 1, day: 1, region: '云南大理' },
+      { id: 'loc-1', name: '大理古城', order: 1, day: 1, region: '云南大理' },
     ]
     useItineraryStore.getState().setExtractionSuccess(locations)
     expect(useItineraryStore.getState().extractionStatus).toBe('success')
@@ -46,12 +48,99 @@ describe('useItineraryStore', () => {
   it('resetExtraction returns to idle with cleared data', () => {
     useItineraryStore.setState({
       extractionStatus: 'success',
-      extractedLocations: [{ name: '洱海', order: 1, day: 1, region: '云南大理' }],
+      extractedLocations: [{ id: 'loc-1', name: '洱海', order: 1, day: 1, region: '云南大理' }],
       extractionError: 'some error',
+      confirmationStatus: 'confirmed',
+      confirmedLocations: [{ id: 'loc-1', name: '洱海', order: 1, day: 1, region: '云南大理' }],
     })
     useItineraryStore.getState().resetExtraction()
     expect(useItineraryStore.getState().extractionStatus).toBe('idle')
     expect(useItineraryStore.getState().extractedLocations).toBeNull()
     expect(useItineraryStore.getState().extractionError).toBeNull()
+    expect(useItineraryStore.getState().confirmationStatus).toBe('idle')
+    expect(useItineraryStore.getState().confirmedLocations).toBeNull()
+  })
+
+  it('updateLocationName changes the name for a given id', () => {
+    useItineraryStore.setState({
+      extractedLocations: [
+        { id: 'loc-1', name: '大理古城', order: 1, day: 1, region: '云南大理' },
+        { id: 'loc-2', name: '洱海', order: 2, day: 1, region: '云南大理' },
+      ],
+    })
+    useItineraryStore.getState().updateLocationName('loc-2', '苍山')
+    const locations = useItineraryStore.getState().extractedLocations
+    expect(locations).toHaveLength(2)
+    expect(locations![0].name).toBe('大理古城')
+    expect(locations![1].name).toBe('苍山')
+    expect(locations![1].order).toBe(2)
+  })
+
+  it('deleteLocation removes the location and recalculates order', () => {
+    useItineraryStore.setState({
+      extractedLocations: [
+        { id: 'loc-1', name: '大理古城', order: 1, day: 1, region: '云南大理' },
+        { id: 'loc-2', name: '洱海', order: 2, day: 1, region: '云南大理' },
+        { id: 'loc-3', name: '丽江古城', order: 3, day: 2, region: '云南丽江' },
+      ],
+    })
+    useItineraryStore.getState().deleteLocation('loc-2')
+    const locations = useItineraryStore.getState().extractedLocations
+    expect(locations).toHaveLength(2)
+    expect(locations![0].id).toBe('loc-1')
+    expect(locations![0].order).toBe(1)
+    expect(locations![1].id).toBe('loc-3')
+    expect(locations![1].order).toBe(2)
+  })
+
+  it('reorderLocations updates the array and recalculates order', () => {
+    useItineraryStore.setState({
+      extractedLocations: [
+        { id: 'loc-1', name: '大理古城', order: 1, day: 1, region: '云南大理' },
+        { id: 'loc-2', name: '洱海', order: 2, day: 1, region: '云南大理' },
+        { id: 'loc-3', name: '丽江古城', order: 3, day: 2, region: '云南丽江' },
+      ],
+    })
+    const reordered = [
+      { id: 'loc-3', name: '丽江古城', order: 3, day: 2, region: '云南丽江' },
+      { id: 'loc-1', name: '大理古城', order: 1, day: 1, region: '云南大理' },
+      { id: 'loc-2', name: '洱海', order: 2, day: 1, region: '云南大理' },
+    ]
+    useItineraryStore.getState().reorderLocations(reordered)
+    const locations = useItineraryStore.getState().extractedLocations
+    expect(locations).toHaveLength(3)
+    expect(locations![0].id).toBe('loc-3')
+    expect(locations![0].order).toBe(1)
+    expect(locations![1].id).toBe('loc-1')
+    expect(locations![1].order).toBe(2)
+    expect(locations![2].id).toBe('loc-2')
+    expect(locations![2].order).toBe(3)
+  })
+
+  it('confirmLocations sets confirmationStatus to confirmed and copies extractedLocations', () => {
+    const locs = [
+      { id: 'loc-1', name: '大理古城', order: 1, day: 1, region: '云南大理' },
+    ]
+    useItineraryStore.setState({ extractedLocations: locs })
+    useItineraryStore.getState().confirmLocations()
+    const state = useItineraryStore.getState()
+    expect(state.confirmationStatus).toBe('confirmed')
+    expect(state.confirmedLocations).toEqual(locs)
+  })
+
+  it('resetConfirmation returns confirmationStatus to idle and clears confirmedLocations', () => {
+    const locs = [
+      { id: 'loc-1', name: '大理古城', order: 1, day: 1, region: '云南大理' },
+    ]
+    useItineraryStore.setState({
+      extractedLocations: locs,
+      confirmationStatus: 'confirmed',
+      confirmedLocations: locs,
+    })
+    useItineraryStore.getState().resetConfirmation()
+    const state = useItineraryStore.getState()
+    expect(state.confirmationStatus).toBe('idle')
+    expect(state.confirmedLocations).toBeNull()
+    expect(state.extractedLocations).toEqual(locs)
   })
 })
