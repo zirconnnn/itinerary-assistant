@@ -1,9 +1,16 @@
+import { MapPin } from 'lucide-react'
 import { useItineraryStore } from './stores/itinerary-store'
 import { TextInputPanel } from './features/text-input/TextInputPanel'
+import { LocationCardList } from './features/location-manage/LocationCardList'
 
 function App() {
-  const { extractionStatus, extractedLocations } = useItineraryStore()
-  const hasResults = extractionStatus === 'success' && extractedLocations && extractedLocations.length > 0
+  const {
+    extractionStatus,
+    extractedLocations,
+    confirmLocations,
+    resetExtraction,
+  } = useItineraryStore()
+  const hasLocations = extractedLocations && extractedLocations.length > 0
 
   return (
     <div className="flex h-screen w-full">
@@ -11,39 +18,55 @@ function App() {
         <TextInputPanel />
       </aside>
       <main className="flex-1 overflow-y-auto bg-white">
-        <div className="flex h-full flex-col p-8">
-          {hasResults ? (
-            <div className="mx-auto w-full max-w-2xl">
-              <h2 className="text-lg font-semibold text-gray-900">提取结果</h2>
-              <ol className="mt-4 flex flex-col gap-3">
-                {extractedLocations!.map((loc) => (
-                  <li
-                    key={`${loc.name}-${loc.order}`}
-                    className="rounded-xl border border-gray-100 bg-white p-4 shadow-sm"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#2563EB] text-sm font-semibold text-white">
-                        {loc.order}
-                      </span>
-                      <div>
-                        <p className="text-base font-semibold text-gray-900">{loc.name}</p>
-                        <p className="text-sm text-gray-500">
-                          第{loc.day}天 · {loc.region}
-                        </p>
-                      </div>
-                    </div>
-                  </li>
-                ))}
-              </ol>
+        <div className="flex h-full flex-col">
+          <div className="border-b border-gray-100 p-4 text-base font-semibold text-gray-900">
+            共 {extractedLocations?.length ?? 0} 个地点
+          </div>
+
+          <div className="flex-1 overflow-y-auto p-6">
+            {hasLocations ? (
+              <LocationCardList />
+            ) : (
+              <div className="flex h-full flex-col items-center justify-center text-center">
+                <MapPin className="h-12 w-12 text-gray-300" />
+                <h2 className="mt-4 text-xl font-semibold text-gray-900">暂无地点</h2>
+                <p className="mt-2 max-w-sm text-center text-base text-gray-500">
+                  在左侧粘贴攻略并提取地点，确认无误后即可生成地图路线。
+                </p>
+              </div>
+            )}
+          </div>
+
+          <div className="border-t border-gray-100 bg-white p-4">
+            <div className="flex items-center justify-between gap-4">
+              {hasLocations ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (window.confirm('删除地点: 确定要删除全部地点吗？此操作不可撤销。')) {
+                      resetExtraction()
+                    }
+                  }}
+                  className="text-sm font-semibold text-[#DC2626] hover:text-red-700"
+                >
+                  清空全部
+                </button>
+              ) : (
+                <span />
+              )}
+              <button
+                type="button"
+                disabled={!hasLocations}
+                onClick={confirmLocations}
+                className={[
+                  'flex-1 rounded-lg py-3 text-base font-semibold text-white transition-colors',
+                  hasLocations ? 'bg-[#2563EB] hover:bg-blue-700' : 'bg-gray-300 cursor-not-allowed',
+                ].join(' ')}
+              >
+                生成路线
+              </button>
             </div>
-          ) : (
-            <div className="flex h-full flex-col items-center justify-center text-center">
-              <h2 className="text-xl font-semibold text-gray-900">暂无提取结果</h2>
-              <p className="mt-2 max-w-sm text-base text-gray-500">
-                在左侧粘贴旅游攻略并点击「提取地点」，AI 将在几秒内帮你整理出路线地点。
-              </p>
-            </div>
-          )}
+          </div>
         </div>
       </main>
     </div>
