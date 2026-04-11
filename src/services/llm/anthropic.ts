@@ -6,14 +6,14 @@ import { buildExtractionPrompt, extractionSchema } from './prompt'
 export const anthropicDriver: LlmDriver = {
   async extractLocations(text: string, apiKey: string): Promise<ExtractedLocation[]> {
     const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true })
-    const response = await client.messages.create({
+    const response = await client.beta.messages.create({
       model: 'claude-sonnet-4-5-20250929',
       max_tokens: 2048,
       messages: [{ role: 'user', content: buildExtractionPrompt(text) }],
       output_config: {
         format: {
           type: 'json_schema',
-          json_schema: extractionSchema,
+          schema: extractionSchema,
         },
       },
     })
