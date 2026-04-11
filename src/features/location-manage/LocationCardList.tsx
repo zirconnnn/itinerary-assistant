@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import {
   DndContext,
+  DragOverlay,
   closestCenter,
   KeyboardSensor,
   MouseSensor,
@@ -116,9 +117,11 @@ export function LocationCardList() {
           ))}
         </ul>
       </SortableContext>
-      {activeLocation ? (
-        <LocationCardPreview location={activeLocation} />
-      ) : null}
+      <DragOverlay>
+        {activeLocation ? (
+          <LocationCardPreview location={activeLocation} />
+        ) : null}
+      </DragOverlay>
     </DndContext>
   )
 }
