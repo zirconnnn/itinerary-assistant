@@ -17,6 +17,8 @@ export function TextInputPanel() {
     setExtracting,
     setExtractionSuccess,
     setExtractionError,
+    amapKey,
+    setAmapKey,
   } = useItineraryStore()
 
   const [apiKey, setApiKey] = useState('')
@@ -39,7 +41,7 @@ export function TextInputPanel() {
   }
 
   return (
-    <div className="relative flex h-full flex-col gap-6 p-6">
+    <div className="relative flex flex-col gap-6 p-6">
       <div>
         <h1 className="text-xl font-semibold text-gray-900">旅游攻略路线图</h1>
         <p className="mt-2 text-sm text-gray-500">
@@ -82,6 +84,11 @@ export function TextInputPanel() {
       <div className="flex flex-col gap-3">
         <label className="text-sm font-semibold text-gray-700">API Key</label>
         <ApiKeyInput provider={selectedProvider} value={apiKey} onChange={setApiKey} />
+      </div>
+
+      <div className="flex flex-col gap-3">
+        <label className="text-sm font-semibold text-gray-700">高德地图 Key</label>
+        <ApiKeyInput value={amapKey} onChange={setAmapKey} placeholder="输入你的高德地图 Key" />
       </div>
 
       <button

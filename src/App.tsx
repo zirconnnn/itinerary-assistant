@@ -2,6 +2,7 @@ import { MapPin } from 'lucide-react'
 import { useItineraryStore } from './stores/itinerary-store'
 import { TextInputPanel } from './features/text-input/TextInputPanel'
 import { LocationCardList } from './features/location-manage/LocationCardList'
+import { MapView } from './features/map-view/MapView'
 
 function App() {
   const {
@@ -13,15 +14,14 @@ function App() {
 
   return (
     <div className="flex h-screen w-full">
-      <aside className="w-[360px] shrink-0 overflow-y-auto bg-[#F9FAFB]">
-        <TextInputPanel />
-      </aside>
-      <main className="flex-1 overflow-y-auto bg-white">
-        <div className="flex h-full flex-col">
+      <aside className="flex w-[360px] shrink-0 flex-col bg-[#F9FAFB]">
+        <div className="shrink-0">
+          <TextInputPanel />
+        </div>
+        <div className="flex min-h-0 flex-1 flex-col border-t border-gray-200">
           <div className="border-b border-gray-100 p-4 text-base font-semibold text-gray-900">
             共 {extractedLocations?.length ?? 0} 个地点
           </div>
-
           <div className="flex-1 overflow-y-auto p-6">
             {hasLocations ? (
               <LocationCardList />
@@ -35,7 +35,6 @@ function App() {
               </div>
             )}
           </div>
-
           <div className="border-t border-gray-100 bg-white p-4">
             <div className="flex items-center justify-between gap-4">
               {hasLocations ? (
@@ -67,6 +66,9 @@ function App() {
             </div>
           </div>
         </div>
+      </aside>
+      <main className="relative flex-1 bg-white">
+        <MapView />
       </main>
     </div>
   )
