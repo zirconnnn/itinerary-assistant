@@ -110,7 +110,6 @@ export async function planDrivingRoute(
 
   const segments = splitSegments(points, 16)
   const driving = new AMap.Driving({
-    map,
     hideMarkers: true,
     autoFitView: false,
     policy: AMap.DrivingPolicy.LEAST_TIME,

@@ -56,7 +56,10 @@ export function MapView() {
       return
     }
 
+    let cancelled = false
+
     const render = async () => {
+      if (cancelled) return
       setStatus('loading')
       setErrorMessage('')
 
@@ -64,51 +67,73 @@ export function MapView() {
       markersRef.current = []
       polylinesRef.current = []
 
-      const results = await batchGeocode(AMap, confirmedLocations)
+      try {
+        const results = await batchGeocode(AMap, confirmedLocations)
+        if (cancelled) return
 
-      const markers: AMap.Marker[] = []
-      const points: Array<[number, number]> = []
+        const markers: AMap.Marker[] = []
+        const points: Array<[number, number]> = []
 
-      results.forEach((result, index) => {
-        if (!result) return
-        const order = confirmedLocations[index].order
-        const marker = new AMap.Marker({
-          position: [result.lng, result.lat],
-          content:
-            '<div style="display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9999px;background:#2563EB;color:#fff;font-size:14px;font-weight:600;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.25)">' +
-            order +
-            '</div>',
-          offset: new AMap.Pixel(-14, -14),
-          anchor: 'center',
-          zIndex: 10,
+        results.forEach((result, index) => {
+          if (!result) return
+          const order = confirmedLocations[index].order
+          const marker = new AMap.Marker({
+            position: [result.lng, result.lat],
+            content:
+              '<div style="display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9999px;background:#2563EB;color:#fff;font-size:14px;font-weight:600;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.25)">' +
+              order +
+              '</div>',
+            offset: new AMap.Pixel(-14, -14),
+            anchor: 'center',
+            zIndex: 10,
+          })
+          markers.push(marker)
+          points.push([result.lng, result.lat])
         })
-        markers.push(marker)
-        points.push([result.lng, result.lat])
-      })
 
-      map.add(markers)
-      markersRef.current = markers
+        map.add(markers)
+        markersRef.current = markers
 
-      if (points.length < 2) {
-        setStatus('error')
-        setErrorMessage('路线生成失败：地点解析失败，未能获取有效坐标。请检查网络和高德地图 Key 后重试。')
-        return
+        if (points.length < 2) {
+          if (!cancelled) {
+            setStatus('error')
+            setErrorMessage('路线生成失败：地点解析失败，未能获取有效坐标。请检查网络和高德地图 Key 后重试。')
+          }
+          return
+        }
+
+        const polylines = await planDrivingRoute(AMap, map, points)
+        if (cancelled) return
+
+        polylinesRef.current = polylines
+
+        if (polylines.length === 0) {
+          if (!cancelled) {
+            setStatus('error')
+            setErrorMessage('路线生成失败：驾车路线规划失败。请检查网络和高德地图 Key 后重试。')
+          }
+          return
+        }
+
+        map.setFitView([...markers, ...polylines], false, [60, 60, 60, 60], 18)
+        if (!cancelled) {
+          setStatus('idle')
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setStatus('error')
+          setErrorMessage(
+            err instanceof Error ? err.message : '路线生成失败：未知错误，请检查网络和高德地图 Key 后重试。'
+          )
+        }
       }
-
-      const polylines = await planDrivingRoute(AMap, map, points)
-      polylinesRef.current = polylines
-
-      if (polylines.length === 0) {
-        setStatus('error')
-        setErrorMessage('路线生成失败：驾车路线规划失败。请检查网络和高德地图 Key 后重试。')
-        return
-      }
-
-      map.setFitView([...markers, ...polylines], false, [60, 60, 60, 60], 18)
-      setStatus('idle')
     }
 
     render()
+
+    return () => {
+      cancelled = true
+    }
   }, [confirmedLocations])
 
   const showSegmentWarning = (confirmedLocations?.length ?? 0) > 18
