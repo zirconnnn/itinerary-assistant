@@ -19,6 +19,7 @@ export interface ItineraryActions {
   resetConfirmation: () => void
   setAmapKey: (key: string) => void
   setAmapSecurityCode: (code: string) => void
+  setApiKey: (key: string) => void
 }
 
 interface State extends ItineraryActions {
@@ -31,6 +32,7 @@ interface State extends ItineraryActions {
   confirmedLocations: ExtractedLocation[] | null
   amapKey: string
   amapSecurityCode: string
+  apiKey: string
   selectedDay: number | null
 }
 
@@ -46,6 +48,7 @@ export const useItineraryStore = create<State>()(
       confirmedLocations: null,
       amapKey: '',
       amapSecurityCode: '',
+      apiKey: '',
       selectedDay: null,
 
       setSourceText: (text: string) => set({ sourceText: text }),
@@ -126,6 +129,8 @@ export const useItineraryStore = create<State>()(
       setAmapKey: (key: string) => set({ amapKey: key }),
 
       setAmapSecurityCode: (code: string) => set({ amapSecurityCode: code }),
+
+      setApiKey: (key: string) => set({ apiKey: key }),
     }),
     {
       name: 'itinerary-storage',
@@ -136,6 +141,7 @@ export const useItineraryStore = create<State>()(
         selectedProvider: state.selectedProvider,
         amapKey: state.amapKey,
         amapSecurityCode: state.amapSecurityCode,
+        apiKey: state.apiKey,
       }),
     }
   )

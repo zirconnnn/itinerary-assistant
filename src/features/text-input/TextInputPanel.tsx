@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { useItineraryStore } from '../../stores/itinerary-store'
 import { ProviderSelector } from '../llm-extract/ProviderSelector'
@@ -21,9 +20,9 @@ export function TextInputPanel() {
     setAmapKey,
     amapSecurityCode,
     setAmapSecurityCode,
+    apiKey,
+    setApiKey,
   } = useItineraryStore()
-
-  const [apiKey, setApiKey] = useState('')
 
   const charCount = sourceText.length
   const isOverLimit = charCount > 5000
