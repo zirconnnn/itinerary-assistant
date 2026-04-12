@@ -222,7 +222,8 @@ export const MapView = forwardRef<HTMLDivElement>((_, ref) => {
   const showSegmentWarning = (confirmedLocations?.length ?? 0) > 18
 
   return (
-    <div ref={containerRef} className="relative w-full h-full">
+    <div className="relative w-full h-full">
+      <div ref={containerRef} className="absolute inset-0" />
       {(!confirmedLocations || confirmedLocations.length === 0) && (
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white">
           <MapIcon className="h-12 w-12 text-gray-400" />
