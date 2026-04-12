@@ -129,15 +129,13 @@ export const useItineraryStore = create<State>()(
     }),
     {
       name: 'itinerary-storage',
+      skipHydration: true,
       partialize: (state) => ({
         sourceText: state.sourceText,
         extractedLocations: state.extractedLocations,
         selectedProvider: state.selectedProvider,
-        confirmationStatus: state.confirmationStatus,
-        confirmedLocations: state.confirmedLocations,
         amapKey: state.amapKey,
         amapSecurityCode: state.amapSecurityCode,
-        selectedDay: state.selectedDay,
       }),
     }
   )

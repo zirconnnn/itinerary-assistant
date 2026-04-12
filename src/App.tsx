@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { MapPin } from 'lucide-react'
 import { useItineraryStore } from './stores/itinerary-store'
 import { TextInputPanel } from './features/text-input/TextInputPanel'
@@ -12,6 +13,22 @@ function App() {
     resetExtraction,
   } = useItineraryStore()
   const hasLocations = extractedLocations && extractedLocations.length > 0
+  const [hydrated, setHydrated] = useState(false)
+
+  useEffect(() => {
+    useItineraryStore.persist.rehydrate().then(() => setHydrated(true))
+  }, [])
+
+  if (!hydrated) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center">
+        <div className="text-center">
+          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-gray-200 border-t-[#2563EB]" />
+          <p className="mt-3 text-base font-semibold text-gray-700">正在加载...</p>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="flex h-screen w-full">
