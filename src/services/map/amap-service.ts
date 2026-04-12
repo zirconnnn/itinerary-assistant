@@ -21,6 +21,9 @@ export async function initMap(
   const map = new AMap.Map(container, {
     zoom: 10,
     viewMode: '2D',
+    WebGLParams: {
+      preserveDrawingBuffer: true,
+    },
   })
 
   return { AMap, map }
