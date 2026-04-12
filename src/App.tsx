@@ -2,6 +2,7 @@ import { MapPin } from 'lucide-react'
 import { useItineraryStore } from './stores/itinerary-store'
 import { TextInputPanel } from './features/text-input/TextInputPanel'
 import { LocationCardList } from './features/location-manage/LocationCardList'
+import { DayTimeline } from './features/day-timeline/DayTimeline'
 import { MapView } from './features/map-view/MapView'
 
 function App() {
@@ -19,6 +20,7 @@ function App() {
           <TextInputPanel />
         </div>
         <div className="flex min-h-0 flex-1 flex-col border-t border-gray-200">
+          <DayTimeline />
           <div className="border-b border-gray-100 p-4 text-base font-semibold text-gray-900">
             共 {extractedLocations?.length ?? 0} 个地点
           </div>
