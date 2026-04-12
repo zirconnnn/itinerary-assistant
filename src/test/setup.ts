@@ -1,3 +1,4 @@
+import '@testing-library/jest-dom'
 import { vi } from 'vitest'
 
 const localStorageStore = new Map<string, string>()

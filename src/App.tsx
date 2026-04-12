@@ -1,19 +1,27 @@
 import { useEffect, useState } from 'react'
-import { MapPin } from 'lucide-react'
+import { MapPin, History, Image } from 'lucide-react'
 import { useItineraryStore } from './stores/itinerary-store'
+import { useHistoryStore } from './stores/history-store'
 import { TextInputPanel } from './features/text-input/TextInputPanel'
 import { LocationCardList } from './features/location-manage/LocationCardList'
 import { DayTimeline } from './features/day-timeline/DayTimeline'
 import { MapView } from './features/map-view/MapView'
+import { HistoryDrawer } from './features/history/HistoryDrawer'
 
 function App() {
   const {
+    sourceText,
     extractedLocations,
+    confirmationStatus,
     confirmLocations,
     resetExtraction,
+    selectedDay,
   } = useItineraryStore()
+  const addHistoryEntry = useHistoryStore((state) => state.addHistoryEntry)
   const hasLocations = extractedLocations && extractedLocations.length > 0
+  const isConfirmed = confirmationStatus === 'confirmed'
   const [hydrated, setHydrated] = useState(false)
+  const [historyOpen, setHistoryOpen] = useState(false)
 
   useEffect(() => {
     useItineraryStore.persist.rehydrate().then(() => setHydrated(true))
@@ -33,6 +41,25 @@ function App() {
   return (
     <div className="flex h-screen w-full">
       <aside className="flex w-[360px] shrink-0 flex-col bg-[#F9FAFB]">
+        <div className="flex h-14 shrink-0 items-center justify-between border-b border-gray-200 bg-white px-4">
+          <button
+            type="button"
+            onClick={() => setHistoryOpen(true)}
+            className="flex items-center gap-1.5 rounded-md px-2 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-100 transition-colors"
+          >
+            <History className="h-4 w-4" />
+            历史记录
+          </button>
+          <h1 className="text-xl font-semibold text-gray-900">旅游攻略路线图</h1>
+          <button
+            type="button"
+            disabled
+            className="flex items-center gap-1.5 rounded-md px-2 py-1.5 text-sm font-semibold text-gray-400 cursor-not-allowed"
+          >
+            <Image className="h-4 w-4" />
+            导出图片
+          </button>
+        </div>
         <div className="shrink-0">
           <TextInputPanel />
         </div>
@@ -71,17 +98,36 @@ function App() {
               ) : (
                 <span />
               )}
-              <button
-                type="button"
-                disabled={!hasLocations}
-                onClick={confirmLocations}
-                className={[
-                  'flex-1 rounded-lg py-3 text-base font-semibold text-white transition-colors',
-                  hasLocations ? 'bg-[#2563EB] hover:bg-blue-700' : 'bg-gray-300 cursor-not-allowed',
-                ].join(' ')}
-              >
-                生成路线
-              </button>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  disabled={!isConfirmed}
+                  onClick={() => {
+                    if (extractedLocations) {
+                      addHistoryEntry({ sourceText, extractedLocations, selectedDay })
+                    }
+                  }}
+                  className={[
+                    'rounded-lg px-4 py-2 text-sm font-semibold transition-colors',
+                    isConfirmed
+                      ? 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50'
+                      : 'bg-gray-100 text-gray-400 cursor-not-allowed',
+                  ].join(' ')}
+                >
+                  保存路线
+                </button>
+                <button
+                  type="button"
+                  disabled={!hasLocations}
+                  onClick={confirmLocations}
+                  className={[
+                    'rounded-lg px-4 py-2 text-sm font-semibold text-white transition-colors',
+                    hasLocations ? 'bg-[#2563EB] hover:bg-blue-700' : 'bg-gray-300 cursor-not-allowed',
+                  ].join(' ')}
+                >
+                  生成路线
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -89,6 +135,7 @@ function App() {
       <main className="relative flex-1 bg-white">
         <MapView />
       </main>
+      <HistoryDrawer isOpen={historyOpen} onClose={() => setHistoryOpen(false)} />
     </div>
   )
 }
