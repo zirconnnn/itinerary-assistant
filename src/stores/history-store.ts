@@ -1,0 +1,75 @@
+import { create } from 'zustand'
+import { persist, createJSONStorage } from 'zustand/middleware'
+import type { ExtractedLocation, HistoryEntry } from '../types'
+
+interface HistoryState {
+  history: HistoryEntry[]
+  addHistoryEntry: (payload: {
+    sourceText: string
+    extractedLocations: ExtractedLocation[]
+    selectedDay: number | null
+  }) => void
+  renameHistoryEntry: (id: string, title: string) => void
+  deleteHistoryEntry: (id: string) => void
+  clearHistory: () => void
+  loadHistoryEntry: (entry: HistoryEntry) => {
+    sourceText: string
+    extractedLocations: ExtractedLocation[]
+    selectedDay: number | null
+    confirmationStatus: 'idle'
+    confirmedLocations: null
+  }
+}
+
+export const useHistoryStore = create<HistoryState>()(
+  persist(
+    (set) => ({
+      history: [],
+
+      addHistoryEntry: (payload) => {
+        const id = crypto.randomUUID()
+        const firstLine = payload.sourceText.split('\n')[0].trim()
+        const title = firstLine.slice(0, 15) + (firstLine.length > 15 ? '…' : '')
+        const entry: HistoryEntry = {
+          ...payload,
+          id,
+          title,
+          createdAt: Date.now(),
+        }
+        set((state) => {
+          const next = [entry, ...state.history]
+          if (next.length > 50) {
+            return { history: next.slice(0, 50) }
+          }
+          return { history: next }
+        })
+      },
+
+      renameHistoryEntry: (id, title) =>
+        set((state) => ({
+          history: state.history.map((h) =>
+            h.id === id ? { ...h, title } : h
+          ),
+        })),
+
+      deleteHistoryEntry: (id) =>
+        set((state) => ({
+          history: state.history.filter((h) => h.id !== id),
+        })),
+
+      clearHistory: () => set({ history: [] }),
+
+      loadHistoryEntry: (entry) => ({
+        sourceText: entry.sourceText,
+        extractedLocations: entry.extractedLocations,
+        selectedDay: entry.selectedDay,
+        confirmationStatus: 'idle',
+        confirmedLocations: null,
+      }),
+    }),
+    {
+      name: 'itinerary-history',
+      storage: createJSONStorage(() => localStorage),
+    }
+  )
+)
