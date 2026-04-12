@@ -1,11 +1,21 @@
-import { useEffect, useRef, useState } from 'react'
+import { forwardRef, useEffect, useRef, useState } from 'react'
 import { Map as MapIcon, Loader2 } from 'lucide-react'
 import { useItineraryStore } from '../../stores/itinerary-store'
 import { initMap, cleanupMap, batchGeocode, planDrivingRouteForDay } from '../../services/map/amap-service'
 import { getDayColor } from '../../lib/day-colors'
 
-export function MapView() {
+export const MapView = forwardRef<HTMLDivElement>((_, ref) => {
   const containerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (typeof ref === 'function') {
+      ref(containerRef.current)
+    } else if (ref) {
+      ref.current = containerRef.current
+    }
+  }, [ref])
+
+  const mapRef = useRef<AMap.Map | null>(null)
   const mapRef = useRef<AMap.Map | null>(null)
   const AMapRef = useRef<typeof AMap | null>(null)
   const markersRef = useRef<AMap.Marker[]>([])
@@ -251,4 +261,5 @@ export function MapView() {
       )}
     </div>
   )
-}
+})
+MapView.displayName = 'MapView'

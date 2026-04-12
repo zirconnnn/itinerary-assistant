@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { MapPin, History, Image } from 'lucide-react'
 import { useItineraryStore } from './stores/itinerary-store'
 import { useHistoryStore } from './stores/history-store'
@@ -7,6 +7,7 @@ import { LocationCardList } from './features/location-manage/LocationCardList'
 import { DayTimeline } from './features/day-timeline/DayTimeline'
 import { MapView } from './features/map-view/MapView'
 import { HistoryDrawer } from './features/history/HistoryDrawer'
+import { ExportModal } from './features/export-share/ExportModal'
 
 function App() {
   const {
@@ -22,6 +23,8 @@ function App() {
   const isConfirmed = confirmationStatus === 'confirmed'
   const [hydrated, setHydrated] = useState(false)
   const [historyOpen, setHistoryOpen] = useState(false)
+  const [exportOpen, setExportOpen] = useState(false)
+  const mapContainerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     useItineraryStore.persist.rehydrate().then(() => setHydrated(true))
@@ -53,8 +56,8 @@ function App() {
           <h1 className="text-xl font-semibold text-gray-900">旅游攻略路线图</h1>
           <button
             type="button"
-            disabled
-            className="flex items-center gap-1.5 rounded-md px-2 py-1.5 text-sm font-semibold text-gray-400 cursor-not-allowed"
+            onClick={() => setExportOpen(true)}
+            className="flex items-center gap-1.5 rounded-md px-2 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-100 transition-colors"
           >
             <Image className="h-4 w-4" />
             导出图片
@@ -133,9 +136,10 @@ function App() {
         </div>
       </aside>
       <main className="relative flex-1 bg-white">
-        <MapView />
+        <MapView ref={mapContainerRef} />
       </main>
       <HistoryDrawer isOpen={historyOpen} onClose={() => setHistoryOpen(false)} />
+      <ExportModal isOpen={exportOpen} onClose={() => setExportOpen(false)} mapContainerRef={mapContainerRef.current} />
     </div>
   )
 }
