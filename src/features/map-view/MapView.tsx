@@ -16,7 +16,6 @@ export const MapView = forwardRef<HTMLDivElement>((_, ref) => {
   }, [ref])
 
   const mapRef = useRef<AMap.Map | null>(null)
-  const mapRef = useRef<AMap.Map | null>(null)
   const AMapRef = useRef<typeof AMap | null>(null)
   const markersRef = useRef<AMap.Marker[]>([])
   const polylinesRef = useRef<AMap.Polyline[]>([])
