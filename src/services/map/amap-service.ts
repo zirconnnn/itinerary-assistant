@@ -63,8 +63,12 @@ export async function batchGeocode(
             result.geocodes != null &&
             result.geocodes.length > 0
           ) {
-            const location = result.geocodes[0].location
-            resolve({ lng: location.lng, lat: location.lat })
+            const first = result.geocodes[0]
+            if (first && first.location) {
+              resolve({ lng: first.location.lng, lat: first.location.lat })
+            } else {
+              resolve(null)
+            }
           } else {
             resolve(null)
           }
