@@ -142,9 +142,9 @@ function App() {
         </div>
 
         {inputOpen && (
-          <>
+          <div className="absolute inset-0 z-30">
             <div
-              className="absolute inset-0 z-30 bg-black/20"
+              className="absolute inset-0 bg-black/20"
               onClick={() => setInputOpen(false)}
               aria-hidden="true"
             />
@@ -163,7 +163,7 @@ function App() {
                 <TextInputPanel />
               </div>
             </div>
-          </>
+          </div>
         )}
       </aside>
 
