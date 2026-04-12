@@ -1,12 +1,17 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Map, Loader2 } from 'lucide-react'
 import { useItineraryStore } from '../../stores/itinerary-store'
-import { initMap, cleanupMap, batchGeocode } from '../../services/map/amap-service'
+import { initMap, cleanupMap, batchGeocode, planDrivingRoute } from '../../services/map/amap-service'
 
 export function MapView() {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<AMap.Map | null>(null)
   const AMapRef = useRef<typeof AMap | null>(null)
   const markersRef = useRef<AMap.Marker[]>([])
+  const polylinesRef = useRef<AMap.Polyline[]>([])
+
+  const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle')
+  const [errorMessage, setErrorMessage] = useState<string>('')
 
   const amapKey = useItineraryStore((state) => state.amapKey)
   const confirmedLocations = useItineraryStore((state) => state.confirmedLocations)
@@ -33,27 +38,37 @@ export function MapView() {
       mapRef.current = null
       AMapRef.current = null
       markersRef.current = []
+      polylinesRef.current = []
     }
   }, [amapKey])
 
   useEffect(() => {
     const map = mapRef.current
     const AMap = AMapRef.current
-    if (!map || !AMap || !confirmedLocations || confirmedLocations.length === 0) {
-      if (map && markersRef.current.length > 0) {
-        map.remove(markersRef.current)
-        markersRef.current = []
-      }
+    if (!map || !AMap) return
+
+    if (!confirmedLocations || confirmedLocations.length === 0) {
+      map.remove([...markersRef.current, ...polylinesRef.current])
+      markersRef.current = []
+      polylinesRef.current = []
+      setStatus('idle')
+      setErrorMessage('')
       return
     }
 
     const render = async () => {
-      map.remove(markersRef.current)
+      setStatus('loading')
+      setErrorMessage('')
+
+      map.remove([...markersRef.current, ...polylinesRef.current])
       markersRef.current = []
+      polylinesRef.current = []
 
       const results = await batchGeocode(AMap, confirmedLocations)
 
       const markers: AMap.Marker[] = []
+      const points: Array<[number, number]> = []
+
       results.forEach((result, index) => {
         if (!result) return
         const order = confirmedLocations[index].order
@@ -65,16 +80,76 @@ export function MapView() {
             '</div>',
           offset: new AMap.Pixel(-14, -14),
           anchor: 'center',
+          zIndex: 10,
         })
         markers.push(marker)
+        points.push([result.lng, result.lat])
       })
 
       map.add(markers)
       markersRef.current = markers
+
+      if (points.length < 2) {
+        setStatus('error')
+        setErrorMessage('路线生成失败：地点解析失败，未能获取有效坐标。请检查网络和高德地图 Key 后重试。')
+        return
+      }
+
+      const polylines = await planDrivingRoute(AMap, map, points)
+      polylinesRef.current = polylines
+
+      if (polylines.length === 0) {
+        setStatus('error')
+        setErrorMessage('路线生成失败：驾车路线规划失败。请检查网络和高德地图 Key 后重试。')
+        return
+      }
+
+      map.setFitView([...markers, ...polylines], false, [60, 60, 60, 60], 18)
+      setStatus('idle')
     }
 
     render()
   }, [confirmedLocations])
 
-  return <div ref={containerRef} className="w-full h-full" />
+  const showSegmentWarning = (confirmedLocations?.length ?? 0) > 18
+
+  return (
+    <div ref={containerRef} className="relative w-full h-full">
+      {(!confirmedLocations || confirmedLocations.length === 0) && (
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white">
+          <Map className="h-12 w-12 text-gray-400" />
+          <h2 className="mt-4 text-xl font-semibold text-gray-900">暂无路线</h2>
+          <p className="mt-2 max-w-sm text-center text-base text-gray-500">
+            在左侧确认地点后点击「生成路线」，地图将显示带序号的标记和真实道路连线。
+          </p>
+        </div>
+      )}
+
+      {status === 'loading' && (
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/80">
+          <Loader2 className="h-6 w-6 animate-spin text-[#2563EB]" />
+          <p className="mt-3 text-base font-semibold text-gray-700">正在规划路线…</p>
+        </div>
+      )}
+
+      {status === 'error' && (
+        <>
+          <div className="absolute left-4 right-4 top-4 z-10 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+            {errorMessage}
+          </div>
+          {showSegmentWarning && (
+            <div className="absolute right-4 top-16 z-10 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs text-blue-600">
+              地点较多，路线已自动分段规划
+            </div>
+          )}
+        </>
+      )}
+
+      {status !== 'error' && showSegmentWarning && (
+        <div className="absolute right-4 top-4 z-10 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs text-blue-600">
+          地点较多，路线已自动分段规划
+        </div>
+      )}
+    </div>
+  )
 }
