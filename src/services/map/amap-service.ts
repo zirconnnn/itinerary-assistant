@@ -99,10 +99,11 @@ export function splitSegments(
   return segments
 }
 
-export async function planDrivingRoute(
+export async function planDrivingRouteForDay(
   AMap: typeof AMap,
   map: AMap.Map,
-  points: Array<[number, number]>
+  points: Array<[number, number]>,
+  color: string
 ): Promise<AMap.Polyline[]> {
   if (points.length < 2) {
     return []
@@ -144,7 +145,7 @@ export async function planDrivingRoute(
             }
             if (path.length > 0) {
               const polyline = new AMap.Polyline(path, {
-                strokeColor: '#2563EB',
+                strokeColor: color,
                 strokeWeight: 5,
                 strokeOpacity: 0.9,
                 lineJoin: 'round',
@@ -161,4 +162,12 @@ export async function planDrivingRoute(
   }
 
   return polylines
+}
+
+export async function planDrivingRoute(
+  AMap: typeof AMap,
+  map: AMap.Map,
+  points: Array<[number, number]>
+): Promise<AMap.Polyline[]> {
+  return planDrivingRouteForDay(AMap, map, points, '#2563EB')
 }

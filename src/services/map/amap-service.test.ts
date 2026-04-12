@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { batchGeocode } from './amap-service'
+import { batchGeocode, planDrivingRouteForDay } from './amap-service'
 
 describe('batchGeocode', () => {
   it('returns coordinates for successful geocoding and null for failures', async () => {
@@ -66,5 +66,64 @@ describe('batchGeocode', () => {
     const results = await batchGeocode(MockAMap, [])
     expect(results).toEqual([])
     expect(MockAMap.Geocoder).toHaveBeenCalledWith({ city: '全国' })
+  })
+})
+
+describe('planDrivingRouteForDay', () => {
+  it('creates a polyline with the provided color', async () => {
+    const mockMap = { add: vi.fn() } as unknown as AMap.Map
+
+    const mockPolyline = {
+      setPath: vi.fn(),
+    }
+
+    const MockAMap = {
+      Driving: vi.fn(function () {
+        return {
+          search: vi.fn(
+            (_start: any, _end: any, _opts: any, callback: (status: string, result: any) => void) => {
+              callback('complete', {
+                routes: [
+                  {
+                    steps: [
+                      { path: '116.4,39.9;116.5,39.95' },
+                    ],
+                  },
+                ],
+              })
+            }
+          ),
+        }
+      }),
+      Polyline: vi.fn(function (_path: any, options: any) {
+        Object.assign(mockPolyline, options)
+        return mockPolyline
+      }),
+      DrivingPolicy: { LEAST_TIME: 0 },
+    } as unknown as typeof AMap
+
+    const points: Array<[number, number]> = [
+      [116.4, 39.9],
+      [116.5, 39.95],
+    ]
+
+    const polylines = await planDrivingRouteForDay(MockAMap, mockMap, points, '#10B981')
+
+    expect(polylines).toHaveLength(1)
+    expect(MockAMap.Polyline).toHaveBeenCalledWith(
+      expect.any(Array),
+      expect.objectContaining({
+        strokeColor: '#10B981',
+        strokeWeight: 5,
+        strokeOpacity: 0.9,
+      })
+    )
+  })
+
+  it('returns empty array when points length is less than 2', async () => {
+    const MockAMap = {} as unknown as typeof AMap
+    const mockMap = {} as unknown as AMap.Map
+    const result = await planDrivingRouteForDay(MockAMap, mockMap, [[116.4, 39.9]], '#2563EB')
+    expect(result).toEqual([])
   })
 })

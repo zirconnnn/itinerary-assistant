@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Map, Loader2 } from 'lucide-react'
+import { Map as MapIcon, Loader2 } from 'lucide-react'
 import { useItineraryStore } from '../../stores/itinerary-store'
-import { initMap, cleanupMap, batchGeocode, planDrivingRoute } from '../../services/map/amap-service'
+import { initMap, cleanupMap, batchGeocode, planDrivingRouteForDay } from '../../services/map/amap-service'
+import { getDayColor } from '../../lib/day-colors'
 
 export function MapView() {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -9,12 +10,16 @@ export function MapView() {
   const AMapRef = useRef<typeof AMap | null>(null)
   const markersRef = useRef<AMap.Marker[]>([])
   const polylinesRef = useRef<AMap.Polyline[]>([])
+  const markerDayMap = useRef(new Map<AMap.Marker, number>())
+  const polylineDayMap = useRef(new Map<AMap.Polyline, number>())
 
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle')
   const [errorMessage, setErrorMessage] = useState<string>('')
+  const [mapReady, setMapReady] = useState(false)
 
   const amapKey = useItineraryStore((state) => state.amapKey)
   const confirmedLocations = useItineraryStore((state) => state.confirmedLocations)
+  const selectedDay = useItineraryStore((state) => state.selectedDay)
 
   useEffect(() => {
     const container = containerRef.current
@@ -30,15 +35,19 @@ export function MapView() {
       }
       AMapRef.current = AMap
       mapRef.current = map
+      setMapReady(true)
     })
 
-    return () => {
+      return () => {
       mounted = false
       cleanupMap(mapRef.current, containerRef.current)
       mapRef.current = null
       AMapRef.current = null
       markersRef.current = []
       polylinesRef.current = []
+      markerDayMap.current.clear()
+      polylineDayMap.current.clear()
+      setMapReady(false)
     }
   }, [amapKey])
 
@@ -51,6 +60,8 @@ export function MapView() {
       map.remove([...markersRef.current, ...polylinesRef.current])
       markersRef.current = []
       polylinesRef.current = []
+      markerDayMap.current.clear()
+      polylineDayMap.current.clear()
       setStatus('idle')
       setErrorMessage('')
       return
@@ -66,35 +77,64 @@ export function MapView() {
       map.remove([...markersRef.current, ...polylinesRef.current])
       markersRef.current = []
       polylinesRef.current = []
+      markerDayMap.current.clear()
+      polylineDayMap.current.clear()
 
       try {
-        const results = await batchGeocode(AMap, confirmedLocations)
-        if (cancelled) return
+        const dayGroups = new Map<number, typeof confirmedLocations>()
+        for (const loc of confirmedLocations) {
+          if (!dayGroups.has(loc.day)) dayGroups.set(loc.day, [])
+          dayGroups.get(loc.day)!.push(loc)
+        }
+        const sortedDays = Array.from(dayGroups.keys()).sort((a, b) => a - b)
 
-        const markers: AMap.Marker[] = []
-        const points: Array<[number, number]> = []
+        const allMarkers: AMap.Marker[] = []
+        const allPolylines: AMap.Polyline[] = []
 
-        results.forEach((result, index) => {
-          if (!result) return
-          const order = confirmedLocations[index].order
-          const marker = new AMap.Marker({
-            position: [result.lng, result.lat],
-            content:
-              '<div style="display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9999px;background:#2563EB;color:#fff;font-size:14px;font-weight:600;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.25)">' +
-              order +
-              '</div>',
-            offset: new AMap.Pixel(-14, -14),
-            anchor: 'center',
-            zIndex: 10,
+        for (const day of sortedDays) {
+          const groupLocs = dayGroups.get(day)!
+          const results = await batchGeocode(AMap, groupLocs)
+          if (cancelled) return
+
+          const dayColor = getDayColor(day).hex
+          const points: Array<[number, number]> = []
+
+          results.forEach((result, index) => {
+            if (!result) return
+            const loc = groupLocs[index]
+            const marker = new AMap.Marker({
+              position: [result.lng, result.lat],
+              content:
+                '<div style="display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9999px;background:' +
+                dayColor +
+                ';color:#fff;font-size:14px;font-weight:600;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.25)">' +
+                loc.order +
+                '</div>',
+              offset: new AMap.Pixel(-14, -14),
+              anchor: 'center',
+              zIndex: 10,
+            })
+            allMarkers.push(marker)
+            markerDayMap.current.set(marker, day)
+            points.push([result.lng, result.lat])
           })
-          markers.push(marker)
-          points.push([result.lng, result.lat])
-        })
 
-        map.add(markers)
-        markersRef.current = markers
+          if (points.length >= 2) {
+            const polylines = await planDrivingRouteForDay(AMap, map, points, dayColor)
+            if (cancelled) return
+            for (const polyline of polylines) {
+              allPolylines.push(polyline)
+              polylineDayMap.current.set(polyline, day)
+            }
+          }
+        }
 
-        if (points.length < 2) {
+        map.add(allMarkers)
+        markersRef.current = allMarkers
+        polylinesRef.current = allPolylines
+
+        const totalPoints = allMarkers.length
+        if (totalPoints < 2) {
           if (!cancelled) {
             setStatus('error')
             setErrorMessage('路线生成失败：地点解析失败，未能获取有效坐标。请检查网络和高德地图 Key 后重试。')
@@ -102,12 +142,7 @@ export function MapView() {
           return
         }
 
-        const polylines = await planDrivingRoute(AMap, map, points)
-        if (cancelled) return
-
-        polylinesRef.current = polylines
-
-        if (polylines.length === 0) {
+        if (allPolylines.length === 0) {
           if (!cancelled) {
             setStatus('error')
             setErrorMessage('路线生成失败：驾车路线规划失败。请检查网络和高德地图 Key 后重试。')
@@ -115,7 +150,7 @@ export function MapView() {
           return
         }
 
-        map.setFitView([...markers, ...polylines], false, [60, 60, 60, 60], 18)
+        map.setFitView([...allMarkers, ...allPolylines], false, [60, 60, 60, 60], 18)
         if (!cancelled) {
           setStatus('idle')
         }
@@ -134,7 +169,36 @@ export function MapView() {
     return () => {
       cancelled = true
     }
-  }, [confirmedLocations])
+  }, [confirmedLocations, mapReady])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map) return
+
+    markersRef.current.forEach((marker) => {
+      const day = markerDayMap.current.get(marker)
+      const isSelected = selectedDay == null || day === selectedDay
+      marker.setOpacity(isSelected ? 1.0 : 0.45)
+      marker.setzIndex(isSelected ? 20 : 10)
+    })
+
+    polylinesRef.current.forEach((polyline) => {
+      const day = polylineDayMap.current.get(polyline)
+      const isSelected = selectedDay == null || day === selectedDay
+      polyline.setOptions({
+        strokeWeight: isSelected ? 6 : 3,
+        strokeOpacity: isSelected ? 0.95 : 0.25,
+      })
+    })
+
+    if (selectedDay == null) {
+      map.setFitView([...markersRef.current, ...polylinesRef.current], false, [60, 60, 60, 60], 18)
+    } else {
+      const selectedMarkers = markersRef.current.filter((m) => markerDayMap.current.get(m) === selectedDay)
+      const selectedPolylines = polylinesRef.current.filter((p) => polylineDayMap.current.get(p) === selectedDay)
+      map.setFitView([...selectedMarkers, ...selectedPolylines], false, [60, 60, 60, 60], 18)
+    }
+  }, [selectedDay])
 
   const showSegmentWarning = (confirmedLocations?.length ?? 0) > 18
 
@@ -142,7 +206,7 @@ export function MapView() {
     <div ref={containerRef} className="relative w-full h-full">
       {(!confirmedLocations || confirmedLocations.length === 0) && (
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white">
-          <Map className="h-12 w-12 text-gray-400" />
+          <MapIcon className="h-12 w-12 text-gray-400" />
           <h2 className="mt-4 text-xl font-semibold text-gray-900">暂无路线</h2>
           <p className="mt-2 max-w-sm text-center text-base text-gray-500">
             在左侧确认地点后点击「生成路线」，地图将显示带序号的标记和真实道路连线。
