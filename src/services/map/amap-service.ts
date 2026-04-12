@@ -28,15 +28,12 @@ export async function initMap(
 
 export function cleanupMap(
   map: AMap.Map | null,
-  container: HTMLDivElement | null
+  _container: HTMLDivElement | null
 ): void {
   if (map) {
     map.clearMap()
     map.clearEvents()
     map.destroy()
-  }
-  if (container) {
-    container.innerHTML = ''
   }
 }
 
