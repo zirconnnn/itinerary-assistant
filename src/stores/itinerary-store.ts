@@ -17,6 +17,7 @@ export interface ItineraryActions {
   confirmLocations: () => void
   resetConfirmation: () => void
   setAmapKey: (key: string) => void
+  setAmapSecurityCode: (code: string) => void
 }
 
 interface State extends ItineraryActions {
@@ -28,6 +29,7 @@ interface State extends ItineraryActions {
   confirmationStatus: 'idle' | 'confirmed'
   confirmedLocations: ExtractedLocation[] | null
   amapKey: string
+  amapSecurityCode: string
   selectedDay: number | null
 }
 
@@ -40,6 +42,7 @@ export const useItineraryStore = create<State>((set) => ({
   confirmationStatus: 'idle',
   confirmedLocations: null,
   amapKey: '',
+  amapSecurityCode: '',
   selectedDay: null,
 
   setSourceText: (text: string) => set({ sourceText: text }),
@@ -118,4 +121,6 @@ export const useItineraryStore = create<State>((set) => ({
     }),
 
   setAmapKey: (key: string) => set({ amapKey: key }),
+
+  setAmapSecurityCode: (code: string) => set({ amapSecurityCode: code }),
 }))

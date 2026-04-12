@@ -19,6 +19,8 @@ export function TextInputPanel() {
     setExtractionError,
     amapKey,
     setAmapKey,
+    amapSecurityCode,
+    setAmapSecurityCode,
   } = useItineraryStore()
 
   const [apiKey, setApiKey] = useState('')
@@ -89,6 +91,11 @@ export function TextInputPanel() {
       <div className="flex flex-col gap-3">
         <label className="text-sm font-semibold text-gray-700">高德地图 Key</label>
         <ApiKeyInput value={amapKey} onChange={setAmapKey} placeholder="输入你的高德地图 Key" />
+      </div>
+
+      <div className="flex flex-col gap-3">
+        <label className="text-sm font-semibold text-gray-700">高德安全密钥</label>
+        <ApiKeyInput value={amapSecurityCode} onChange={setAmapSecurityCode} placeholder="如启用了安全密钥，请在此输入（可选）" />
       </div>
 
       <button

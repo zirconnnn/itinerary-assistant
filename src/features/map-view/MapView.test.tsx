@@ -121,6 +121,7 @@ vi.mock('../../services/map/amap-service', () => {
 
 let mockStoreState: any = {
   amapKey: 'test-key',
+  amapSecurityCode: '',
   confirmedLocations: [
     { id: '1', name: '天安门', order: 1, day: 1, region: '北京' },
     { id: '2', name: '颐和园', order: 2, day: 1, region: '北京' },

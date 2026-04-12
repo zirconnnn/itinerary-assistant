@@ -18,6 +18,7 @@ export function MapView() {
   const [mapReady, setMapReady] = useState(false)
 
   const amapKey = useItineraryStore((state) => state.amapKey)
+  const amapSecurityCode = useItineraryStore((state) => state.amapSecurityCode)
   const confirmedLocations = useItineraryStore((state) => state.confirmedLocations)
   const selectedDay = useItineraryStore((state) => state.selectedDay)
 
@@ -28,17 +29,26 @@ export function MapView() {
 
     let mounted = true
 
-    initMap(container, key).then(({ AMap, map }) => {
-      if (!mounted) {
-        cleanupMap(map, container)
-        return
-      }
-      AMapRef.current = AMap
-      mapRef.current = map
-      setMapReady(true)
-    })
+    initMap(container, key, amapSecurityCode.trim() || undefined)
+      .then(({ AMap, map }) => {
+        if (!mounted) {
+          cleanupMap(map, container)
+          return
+        }
+        AMapRef.current = AMap
+        mapRef.current = map
+        setMapReady(true)
+      })
+      .catch((err) => {
+        if (!mounted) return
+        setMapReady(false)
+        setStatus('error')
+        setErrorMessage(
+          err instanceof Error ? err.message : '地图初始化失败，请检查高德地图 Key 和安全密钥后重试。'
+        )
+      })
 
-      return () => {
+    return () => {
       mounted = false
       cleanupMap(mapRef.current, containerRef.current)
       mapRef.current = null
@@ -49,7 +59,7 @@ export function MapView() {
       polylineDayMap.current.clear()
       setMapReady(false)
     }
-  }, [amapKey])
+  }, [amapKey, amapSecurityCode])
 
   useEffect(() => {
     const map = mapRef.current

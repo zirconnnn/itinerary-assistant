@@ -12,6 +12,7 @@ describe('useItineraryStore', () => {
     expect(state.confirmationStatus).toBe('idle')
     expect(state.confirmedLocations).toBeNull()
     expect(state.amapKey).toBe('')
+    expect(state.amapSecurityCode).toBe('')
     expect(state.selectedDay).toBeNull()
   })
 
@@ -149,6 +150,11 @@ describe('useItineraryStore', () => {
   it('setAmapKey updates amapKey', () => {
     useItineraryStore.getState().setAmapKey('test-key')
     expect(useItineraryStore.getState().amapKey).toBe('test-key')
+  })
+
+  it('setAmapSecurityCode updates amapSecurityCode', () => {
+    useItineraryStore.getState().setAmapSecurityCode('test-secret')
+    expect(useItineraryStore.getState().amapSecurityCode).toBe('test-secret')
   })
 
   it('setSelectedDay updates selectedDay', () => {

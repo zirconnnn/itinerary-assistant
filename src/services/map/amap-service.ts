@@ -54,7 +54,9 @@ export async function batchGeocode(
 
     const coord = await new Promise<{ lng: number; lat: number } | null>(
       (resolve) => {
+        const timer = setTimeout(() => resolve(null), 10000)
         geocoder.getLocation(address, (status, result) => {
+          clearTimeout(timer)
           if (
             status === 'complete' &&
             result != null &&
@@ -120,11 +122,13 @@ export async function planDrivingRouteForDay(
 
   for (const seg of segments) {
     await new Promise<void>((resolve) => {
+      const timer = setTimeout(() => resolve(), 15000)
       driving.search(
         seg.start,
         seg.end,
         { waypoints: seg.waypoints },
         (status, result) => {
+          clearTimeout(timer)
           if (
             status === 'complete' &&
             result != null &&
