@@ -11,6 +11,7 @@ describe('useItineraryStore', () => {
     expect(state.selectedProvider).toBe('openai')
     expect(state.confirmationStatus).toBe('idle')
     expect(state.confirmedLocations).toBeNull()
+    expect(state.amapKey).toBe('')
   })
 
   it('setSourceText updates sourceText', () => {
@@ -142,5 +143,10 @@ describe('useItineraryStore', () => {
     expect(state.confirmationStatus).toBe('idle')
     expect(state.confirmedLocations).toBeNull()
     expect(state.extractedLocations).toEqual(locs)
+  })
+
+  it('setAmapKey updates amapKey', () => {
+    useItineraryStore.getState().setAmapKey('test-key')
+    expect(useItineraryStore.getState().amapKey).toBe('test-key')
   })
 })

@@ -13,6 +13,7 @@ export interface ItineraryActions {
   reorderLocations: (locations: ExtractedLocation[]) => void
   confirmLocations: () => void
   resetConfirmation: () => void
+  setAmapKey: (key: string) => void
 }
 
 interface State extends ItineraryActions {
@@ -23,6 +24,7 @@ interface State extends ItineraryActions {
   selectedProvider: LlmProvider
   confirmationStatus: 'idle' | 'confirmed'
   confirmedLocations: ExtractedLocation[] | null
+  amapKey: string
 }
 
 export const useItineraryStore = create<State>((set) => ({
@@ -33,6 +35,7 @@ export const useItineraryStore = create<State>((set) => ({
   selectedProvider: 'openai',
   confirmationStatus: 'idle',
   confirmedLocations: null,
+  amapKey: '',
 
   setSourceText: (text: string) => set({ sourceText: text }),
 
@@ -91,4 +94,6 @@ export const useItineraryStore = create<State>((set) => ({
       confirmationStatus: 'idle',
       confirmedLocations: null,
     }),
+
+  setAmapKey: (key: string) => set({ amapKey: key }),
 }))
