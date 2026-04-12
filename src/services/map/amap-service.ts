@@ -79,3 +79,87 @@ export async function batchGeocode(
 
   return results
 }
+
+export function splitSegments(
+  points: Array<[number, number]>,
+  maxWaypoints = 16
+): Array<{ start: [number, number]; end: [number, number]; waypoints: Array<[number, number]> }> {
+  const segments: Array<{ start: [number, number]; end: [number, number]; waypoints: Array<[number, number]> }> = []
+  let i = 0
+  while (i < points.length - 1) {
+    const j = Math.min(i + maxWaypoints + 1, points.length - 1)
+    const slice = points.slice(i, j + 1)
+    segments.push({
+      start: slice[0],
+      end: slice[slice.length - 1],
+      waypoints: slice.slice(1, -1),
+    })
+    i = j
+  }
+  return segments
+}
+
+export async function planDrivingRoute(
+  AMap: typeof AMap,
+  map: AMap.Map,
+  points: Array<[number, number]>
+): Promise<AMap.Polyline[]> {
+  if (points.length < 2) {
+    return []
+  }
+
+  const segments = splitSegments(points, 16)
+  const driving = new AMap.Driving({
+    map,
+    hideMarkers: true,
+    autoFitView: false,
+    policy: AMap.DrivingPolicy.LEAST_TIME,
+  })
+
+  const polylines: AMap.Polyline[] = []
+
+  for (const seg of segments) {
+    await new Promise<void>((resolve) => {
+      driving.search(
+        seg.start,
+        seg.end,
+        { waypoints: seg.waypoints },
+        (status, result) => {
+          if (
+            status === 'complete' &&
+            result != null &&
+            result.routes != null &&
+            result.routes.length > 0
+          ) {
+            const route = result.routes[0]
+            const path: Array<[number, number]> = []
+            if (route.steps && Array.isArray(route.steps)) {
+              for (const step of route.steps) {
+                if (!step.path) continue
+                const coords = String(step.path).split(';')
+                for (const c of coords) {
+                  const [lng, lat] = c.split(',').map(Number)
+                  path.push([lng, lat])
+                }
+              }
+            }
+            if (path.length > 0) {
+              const polyline = new AMap.Polyline(path, {
+                strokeColor: '#2563EB',
+                strokeWeight: 5,
+                strokeOpacity: 0.9,
+                lineJoin: 'round',
+                lineCap: 'round',
+              })
+              map.add(polyline)
+              polylines.push(polyline)
+            }
+          }
+          resolve()
+        }
+      )
+    })
+  }
+
+  return polylines
+}
