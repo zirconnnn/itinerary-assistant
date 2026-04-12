@@ -4,6 +4,7 @@ import type { ExtractedLocation } from '../../types'
 
 export interface LocationCardProps {
   location: ExtractedLocation
+  dayColor?: string
   dragHandleProps?: React.HTMLAttributes<HTMLElement>
   style?: React.CSSProperties
   setNodeRef?: (node: HTMLElement | null) => void
@@ -15,6 +16,7 @@ export interface LocationCardProps {
 
 export function LocationCard({
   location,
+  dayColor = '#2563EB',
   dragHandleProps,
   style,
   setNodeRef,
@@ -66,13 +68,18 @@ export function LocationCard({
   const rootClasses = [
     'flex items-center gap-3 rounded-xl border border-gray-100 bg-white p-4 shadow-sm transition-shadow hover:shadow-md',
     isDragging ? 'opacity-50' : '',
-    isOverlay ? 'shadow-lg ring-2 ring-[#2563EB]' : '',
+    isOverlay ? 'shadow-lg' : '',
   ]
     .filter(Boolean)
     .join(' ')
 
+  const rootStyle: React.CSSProperties = {
+    ...style,
+    boxShadow: isOverlay ? `0 0 0 2px ${dayColor}` : undefined,
+  }
+
   return (
-    <li ref={setNodeRef} style={style} className={rootClasses}>
+    <li ref={setNodeRef} style={rootStyle} className={rootClasses}>
       <button
         type="button"
         aria-label="拖动排序"
@@ -82,7 +89,10 @@ export function LocationCard({
         <GripVertical size={20} />
       </button>
 
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#2563EB] text-sm font-semibold text-white">
+      <span
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white"
+        style={{ backgroundColor: dayColor }}
+      >
         {location.order}
       </span>
 
