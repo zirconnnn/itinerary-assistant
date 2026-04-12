@@ -11,6 +11,9 @@ export interface ItineraryActions {
   updateLocationName: (id: string, name: string) => void
   deleteLocation: (id: string) => void
   reorderLocations: (locations: ExtractedLocation[]) => void
+  updateLocationOrderAfterDrag: (locations: ExtractedLocation[]) => void
+  reassignLocationDay: (id: string, day: number) => void
+  setSelectedDay: (day: number | null) => void
   confirmLocations: () => void
   resetConfirmation: () => void
   setAmapKey: (key: string) => void
@@ -25,6 +28,7 @@ interface State extends ItineraryActions {
   confirmationStatus: 'idle' | 'confirmed'
   confirmedLocations: ExtractedLocation[] | null
   amapKey: string
+  selectedDay: number | null
 }
 
 export const useItineraryStore = create<State>((set) => ({
@@ -36,6 +40,7 @@ export const useItineraryStore = create<State>((set) => ({
   confirmationStatus: 'idle',
   confirmedLocations: null,
   amapKey: '',
+  selectedDay: null,
 
   setSourceText: (text: string) => set({ sourceText: text }),
 
@@ -58,6 +63,7 @@ export const useItineraryStore = create<State>((set) => ({
       extractionError: null,
       confirmationStatus: 'idle',
       confirmedLocations: null,
+      selectedDay: null,
     }),
 
   updateLocationName: (id: string, name: string) =>
@@ -82,6 +88,22 @@ export const useItineraryStore = create<State>((set) => ({
     set({
       extractedLocations: locations.map((loc, i) => ({ ...loc, order: i + 1 })),
     }),
+
+  updateLocationOrderAfterDrag: (locations: ExtractedLocation[]) =>
+    set({
+      extractedLocations: locations.map((loc, i) => ({ ...loc, order: i + 1 })),
+    }),
+
+  reassignLocationDay: (id: string, day: number) =>
+    set((state) => {
+      if (!state.extractedLocations) return state
+      const next = state.extractedLocations.map((loc) =>
+        loc.id === id ? { ...loc, day } : loc
+      )
+      return { extractedLocations: next }
+    }),
+
+  setSelectedDay: (day: number | null) => set({ selectedDay: day }),
 
   confirmLocations: () =>
     set((state) => ({

@@ -12,6 +12,7 @@ describe('useItineraryStore', () => {
     expect(state.confirmationStatus).toBe('idle')
     expect(state.confirmedLocations).toBeNull()
     expect(state.amapKey).toBe('')
+    expect(state.selectedDay).toBeNull()
   })
 
   it('setSourceText updates sourceText', () => {
@@ -148,5 +149,62 @@ describe('useItineraryStore', () => {
   it('setAmapKey updates amapKey', () => {
     useItineraryStore.getState().setAmapKey('test-key')
     expect(useItineraryStore.getState().amapKey).toBe('test-key')
+  })
+
+  it('setSelectedDay updates selectedDay', () => {
+    useItineraryStore.getState().setSelectedDay(2)
+    expect(useItineraryStore.getState().selectedDay).toBe(2)
+    useItineraryStore.getState().setSelectedDay(null)
+    expect(useItineraryStore.getState().selectedDay).toBeNull()
+  })
+
+  it('reassignLocationDay changes the day for a given id', () => {
+    useItineraryStore.setState({
+      extractedLocations: [
+        { id: 'loc-1', name: '大理古城', order: 1, day: 1, region: '云南大理' },
+        { id: 'loc-2', name: '洱海', order: 2, day: 1, region: '云南大理' },
+      ],
+    })
+    useItineraryStore.getState().reassignLocationDay('loc-2', 3)
+    const locations = useItineraryStore.getState().extractedLocations
+    expect(locations).toHaveLength(2)
+    expect(locations![0].day).toBe(1)
+    expect(locations![1].day).toBe(3)
+  })
+
+  it('reassignLocationDay returns unchanged state when location not found', () => {
+    useItineraryStore.setState({
+      extractedLocations: [
+        { id: 'loc-1', name: '大理古城', order: 1, day: 1, region: '云南大理' },
+      ],
+    })
+    useItineraryStore.getState().reassignLocationDay('nonexistent', 2)
+    const locations = useItineraryStore.getState().extractedLocations
+    expect(locations).toHaveLength(1)
+    expect(locations![0].day).toBe(1)
+  })
+
+  it('updateLocationOrderAfterDrag updates order from 1..N', () => {
+    useItineraryStore.setState({
+      extractedLocations: [
+        { id: 'loc-1', name: '大理古城', order: 1, day: 1, region: '云南大理' },
+        { id: 'loc-2', name: '洱海', order: 2, day: 1, region: '云南大理' },
+        { id: 'loc-3', name: '丽江古城', order: 3, day: 2, region: '云南丽江' },
+      ],
+    })
+    const reordered = [
+      { id: 'loc-3', name: '丽江古城', order: 3, day: 2, region: '云南丽江' },
+      { id: 'loc-1', name: '大理古城', order: 1, day: 1, region: '云南大理' },
+      { id: 'loc-2', name: '洱海', order: 2, day: 1, region: '云南大理' },
+    ]
+    useItineraryStore.getState().updateLocationOrderAfterDrag(reordered)
+    const locations = useItineraryStore.getState().extractedLocations
+    expect(locations).toHaveLength(3)
+    expect(locations![0].id).toBe('loc-3')
+    expect(locations![0].order).toBe(1)
+    expect(locations![1].id).toBe('loc-1')
+    expect(locations![1].order).toBe(2)
+    expect(locations![2].id).toBe('loc-2')
+    expect(locations![2].order).toBe(3)
   })
 })
