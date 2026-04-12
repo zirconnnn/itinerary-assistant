@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
 import type { ExtractedLocation, LlmProvider } from '../types'
 
 export interface ItineraryActions {
@@ -33,94 +34,111 @@ interface State extends ItineraryActions {
   selectedDay: number | null
 }
 
-export const useItineraryStore = create<State>((set) => ({
-  sourceText: '',
-  extractionStatus: 'idle',
-  extractedLocations: null,
-  extractionError: null,
-  selectedProvider: 'openai',
-  confirmationStatus: 'idle',
-  confirmedLocations: null,
-  amapKey: '',
-  amapSecurityCode: '',
-  selectedDay: null,
-
-  setSourceText: (text: string) => set({ sourceText: text }),
-
-  setExtracting: () =>
-    set({ extractionStatus: 'extracting', extractionError: null }),
-
-  setExtractionSuccess: (locations: ExtractedLocation[]) =>
-    set({ extractionStatus: 'success', extractedLocations: locations }),
-
-  setExtractionError: (error: string) =>
-    set({ extractionStatus: 'error', extractionError: error }),
-
-  setSelectedProvider: (provider: LlmProvider) =>
-    set({ selectedProvider: provider }),
-
-  resetExtraction: () =>
-    set({
+export const useItineraryStore = create<State>()(
+  persist(
+    (set) => ({
+      sourceText: '',
       extractionStatus: 'idle',
       extractedLocations: null,
       extractionError: null,
+      selectedProvider: 'openai',
       confirmationStatus: 'idle',
       confirmedLocations: null,
+      amapKey: '',
+      amapSecurityCode: '',
       selectedDay: null,
+
+      setSourceText: (text: string) => set({ sourceText: text }),
+
+      setExtracting: () =>
+        set({ extractionStatus: 'extracting', extractionError: null }),
+
+      setExtractionSuccess: (locations: ExtractedLocation[]) =>
+        set({ extractionStatus: 'success', extractedLocations: locations }),
+
+      setExtractionError: (error: string) =>
+        set({ extractionStatus: 'error', extractionError: error }),
+
+      setSelectedProvider: (provider: LlmProvider) =>
+        set({ selectedProvider: provider }),
+
+      resetExtraction: () =>
+        set({
+          extractionStatus: 'idle',
+          extractedLocations: null,
+          extractionError: null,
+          confirmationStatus: 'idle',
+          confirmedLocations: null,
+          selectedDay: null,
+        }),
+
+      updateLocationName: (id: string, name: string) =>
+        set((state) => {
+          if (!state.extractedLocations) return state
+          const next = state.extractedLocations.map((loc) =>
+            loc.id === id ? { ...loc, name } : loc
+          )
+          return { extractedLocations: next }
+        }),
+
+      deleteLocation: (id: string) =>
+        set((state) => {
+          if (!state.extractedLocations) return state
+          const next = state.extractedLocations
+            .filter((loc) => loc.id !== id)
+            .map((loc, i) => ({ ...loc, order: i + 1 }))
+          return { extractedLocations: next }
+        }),
+
+      reorderLocations: (locations: ExtractedLocation[]) =>
+        set({
+          extractedLocations: locations.map((loc, i) => ({ ...loc, order: i + 1 })),
+        }),
+
+      updateLocationOrderAfterDrag: (locations: ExtractedLocation[]) =>
+        set({
+          extractedLocations: locations.map((loc, i) => ({ ...loc, order: i + 1 })),
+        }),
+
+      reassignLocationDay: (id: string, day: number) =>
+        set((state) => {
+          if (!state.extractedLocations) return state
+          const next = state.extractedLocations.map((loc) =>
+            loc.id === id ? { ...loc, day } : loc
+          )
+          return { extractedLocations: next }
+        }),
+
+      setSelectedDay: (day: number | null) => set({ selectedDay: day }),
+
+      confirmLocations: () =>
+        set((state) => ({
+          confirmationStatus: 'confirmed',
+          confirmedLocations: state.extractedLocations,
+        })),
+
+      resetConfirmation: () =>
+        set({
+          confirmationStatus: 'idle',
+          confirmedLocations: null,
+        }),
+
+      setAmapKey: (key: string) => set({ amapKey: key }),
+
+      setAmapSecurityCode: (code: string) => set({ amapSecurityCode: code }),
     }),
-
-  updateLocationName: (id: string, name: string) =>
-    set((state) => {
-      if (!state.extractedLocations) return state
-      const next = state.extractedLocations.map((loc) =>
-        loc.id === id ? { ...loc, name } : loc
-      )
-      return { extractedLocations: next }
-    }),
-
-  deleteLocation: (id: string) =>
-    set((state) => {
-      if (!state.extractedLocations) return state
-      const next = state.extractedLocations
-        .filter((loc) => loc.id !== id)
-        .map((loc, i) => ({ ...loc, order: i + 1 }))
-      return { extractedLocations: next }
-    }),
-
-  reorderLocations: (locations: ExtractedLocation[]) =>
-    set({
-      extractedLocations: locations.map((loc, i) => ({ ...loc, order: i + 1 })),
-    }),
-
-  updateLocationOrderAfterDrag: (locations: ExtractedLocation[]) =>
-    set({
-      extractedLocations: locations.map((loc, i) => ({ ...loc, order: i + 1 })),
-    }),
-
-  reassignLocationDay: (id: string, day: number) =>
-    set((state) => {
-      if (!state.extractedLocations) return state
-      const next = state.extractedLocations.map((loc) =>
-        loc.id === id ? { ...loc, day } : loc
-      )
-      return { extractedLocations: next }
-    }),
-
-  setSelectedDay: (day: number | null) => set({ selectedDay: day }),
-
-  confirmLocations: () =>
-    set((state) => ({
-      confirmationStatus: 'confirmed',
-      confirmedLocations: state.extractedLocations,
-    })),
-
-  resetConfirmation: () =>
-    set({
-      confirmationStatus: 'idle',
-      confirmedLocations: null,
-    }),
-
-  setAmapKey: (key: string) => set({ amapKey: key }),
-
-  setAmapSecurityCode: (code: string) => set({ amapSecurityCode: code }),
-}))
+    {
+      name: 'itinerary-storage',
+      partialize: (state) => ({
+        sourceText: state.sourceText,
+        extractedLocations: state.extractedLocations,
+        selectedProvider: state.selectedProvider,
+        confirmationStatus: state.confirmationStatus,
+        confirmedLocations: state.confirmedLocations,
+        amapKey: state.amapKey,
+        amapSecurityCode: state.amapSecurityCode,
+        selectedDay: state.selectedDay,
+      }),
+    }
+  )
+)
