@@ -225,7 +225,7 @@ export const MapView = forwardRef<HTMLDivElement>((_, ref) => {
     <div className="relative w-full h-full">
       <div ref={containerRef} className="absolute inset-0" />
       {(!confirmedLocations || confirmedLocations.length === 0) && (
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white">
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/30 backdrop-blur-[2px]">
           <MapIcon className="h-12 w-12 text-gray-400" />
           <h2 className="mt-4 text-xl font-semibold text-gray-900">暂无路线</h2>
           <p className="mt-2 max-w-sm text-center text-base text-gray-500">
