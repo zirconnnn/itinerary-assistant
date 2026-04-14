@@ -197,7 +197,9 @@ export const MapView = forwardRef<HTMLDivElement>((_, ref) => {
     markersRef.current.forEach((marker) => {
       const day = markerDayMap.current.get(marker)
       const isSelected = selectedDay == null || day === selectedDay
-      marker.setOpacity(isSelected ? 1.0 : 0.45)
+      if (typeof (marker as any).setOpacity === 'function') {
+        marker.setOpacity(isSelected ? 1.0 : 0.45)
+      }
       marker.setzIndex(isSelected ? 20 : 10)
     })
 

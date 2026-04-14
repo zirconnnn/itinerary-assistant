@@ -141,28 +141,46 @@ export async function planDrivingRouteForDay(
           ) {
             const route = result.routes[0]
             const path: Array<[number, number]> = []
-            if (route.steps && Array.isArray(route.steps)) {
-              for (const step of route.steps) {
-                if (!step.path) continue
-                if (Array.isArray(step.path)) {
-                  for (const p of step.path) {
-                    if (p && typeof p.lng === 'number' && typeof p.lat === 'number') {
-                      path.push([p.lng, p.lat])
-                    }
-                  }
-                } else {
-                  const coords = String(step.path).split(';')
-                  for (const c of coords) {
-                    const [lng, lat] = c.split(',').map(Number)
-                    if (!Number.isNaN(lng) && !Number.isNaN(lat)) {
-                      path.push([lng, lat])
-                    }
+
+            function pushPoint(p: unknown) {
+              if (Array.isArray(p) && p.length >= 2) {
+                const lng = Number(p[0])
+                const lat = Number(p[1])
+                if (!Number.isNaN(lng) && !Number.isNaN(lat)) {
+                  path.push([lng, lat])
+                }
+              } else if (p && typeof (p as any).lng === 'number' && typeof (p as any).lat === 'number') {
+                path.push([(p as any).lng, (p as any).lat])
+              }
+            }
+
+            function parsePathList(list: unknown) {
+              if (!list) return
+              if (Array.isArray(list)) {
+                for (const p of list) pushPoint(p)
+              } else if (typeof list === 'string') {
+                const coords = list.split(';')
+                for (const c of coords) {
+                  const [lng, lat] = c.split(',').map(Number)
+                  if (!Number.isNaN(lng) && !Number.isNaN(lat)) {
+                    path.push([lng, lat])
                   }
                 }
               }
             }
+
+            if (route.steps && Array.isArray(route.steps)) {
+              for (const step of route.steps) {
+                if (step.path) parsePathList(step.path)
+              }
+            }
+            if (path.length === 0 && route.path) {
+              parsePathList(route.path)
+            }
+
             if (path.length > 0) {
-              const polyline = new AMap.Polyline(path, {
+              const polyline = new AMap.Polyline({
+                path,
                 strokeColor: color,
                 strokeWeight: 5,
                 strokeOpacity: 0.9,
