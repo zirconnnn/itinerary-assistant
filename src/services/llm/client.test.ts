@@ -84,4 +84,23 @@ describe('LLM client', () => {
 
     vi.restoreAllMocks()
   })
+
+  it('supplements missing stay locations from raw text', async () => {
+    const mockExtract = vi.fn().mockResolvedValue([
+      { name: '篁岭', order: 1, day: 1, region: '江西婺源' },
+    ])
+    vi.spyOn(openaiDriver, 'extractLocations').mockImplementation(mockExtract)
+
+    const text = `Day1 南京→婺源→篁岭（夜景）
+• 住：篁岭山下/婺源县城
+
+Day2 卧龙谷→婺女洲（夜景）
+• 住：婺源县城`
+    const result = await extractLocations(text, 'openai', 'sk-test')
+    const day1 = result.filter((r) => r.day === 1)
+    expect(day1.some((r) => r.name === '篁岭山下')).toBe(true)
+    const day2 = result.filter((r) => r.day === 2)
+    expect(day2.some((r) => r.name === '婺源县城')).toBe(true)
+    vi.restoreAllMocks()
+  })
 })

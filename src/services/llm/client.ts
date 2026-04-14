@@ -22,7 +22,33 @@ function isSimilarAdjacent(a: string, b: string): boolean {
   return false
 }
 
-function postProcessLocations(raw: RawExtractedLocation[]): RawExtractedLocation[] {
+function extractStayLocations(text: string): { name: string; day: number; region: string }[] {
+  const stays: { name: string; day: number; region: string }[] = []
+  const regex = /(?:住|住宿)[：:]\s*([^\n，,、；;\r]+)/g
+  let match: RegExpExecArray | null
+  while ((match = regex.exec(text)) !== null) {
+    const rawName = match[1].trim().split('/')[0].trim()
+    if (!rawName) continue
+
+    const preceding = text.slice(0, match.index)
+    const dayMatches = Array.from(preceding.matchAll(/(?:Day|第)\s*(\d+)(?:\s*天)?/gi))
+    const day = dayMatches.length > 0 ? parseInt(dayMatches[dayMatches.length - 1][1], 10) : 1
+
+    const prevLineMatch = preceding.match(/(?:^|\n)([^\n]+)$/)
+    let region = ''
+    if (prevLineMatch) {
+      const line = prevLineMatch[1]
+      const regionMatch = line.match(/([^→\s]+)$/)
+      if (regionMatch) region = regionMatch[1].trim()
+    }
+    if (!region) region = rawName
+
+    stays.push({ name: rawName, day, region })
+  }
+  return stays
+}
+
+function postProcessLocations(text: string, raw: RawExtractedLocation[]): RawExtractedLocation[] {
   const sorted = [...raw].sort((a, b) => {
     if (a.day !== b.day) return a.day - b.day
     return a.order - b.order
@@ -40,6 +66,22 @@ function postProcessLocations(raw: RawExtractedLocation[]): RawExtractedLocation
   for (const loc of filtered) {
     if (!dayGroups.has(loc.day)) dayGroups.set(loc.day, [])
     dayGroups.get(loc.day)!.push(loc)
+  }
+
+  const stayLocs = extractStayLocations(text)
+  for (const stay of stayLocs) {
+    const group = dayGroups.get(stay.day) || []
+    const alreadyHas = group.some((g) => g.name === stay.name)
+    if (!alreadyHas) {
+      const region = group.length > 0 ? group[group.length - 1].region : stay.region
+      group.push({
+        name: stay.name,
+        region,
+        day: stay.day,
+        order: group.length + 1,
+      })
+      dayGroups.set(stay.day, group)
+    }
   }
 
   const days = Array.from(dayGroups.keys()).sort((a, b) => a - b)
@@ -80,6 +122,6 @@ export async function extractLocations(text: string, provider: LlmProvider, apiK
   const driver = llmDrivers[provider]
   if (!driver) throw new Error(`Unsupported provider: ${provider}`)
   const raw = await driver.extractLocations(text, apiKey)
-  const processed = postProcessLocations(raw)
+  const processed = postProcessLocations(text, raw)
   return processed.map((loc) => ({ ...loc, id: crypto.randomUUID() }))
 }
