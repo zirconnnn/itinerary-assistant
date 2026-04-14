@@ -50,4 +50,38 @@ describe('LLM client', () => {
       extractLocations('text', 'unknown', 'key')
     ).rejects.toThrow('Unsupported provider')
   })
+
+  it('post-processes adjacent similar locations by keeping the first', async () => {
+    const mockExtract = vi.fn().mockResolvedValue([
+      { name: '篁岭', order: 1, day: 1, region: '江西婺源' },
+      { name: '篁岭山下', order: 2, day: 1, region: '江西婺源' },
+      { name: '江岭', order: 3, day: 1, region: '江西婺源' },
+    ])
+    vi.spyOn(openaiDriver, 'extractLocations').mockImplementation(mockExtract)
+
+    const result = await extractLocations('text', 'openai', 'sk-test')
+    expect(result.map((r) => r.name)).toEqual(['篁岭', '江岭'])
+    expect(result[0].order).toBe(1)
+    expect(result[1].order).toBe(2)
+
+    vi.restoreAllMocks()
+  })
+
+  it('post-processes day 2 to start with day 1 last location', async () => {
+    const mockExtract = vi.fn().mockResolvedValue([
+      { name: '大理古城', order: 1, day: 1, region: '云南大理' },
+      { name: '洱海', order: 2, day: 1, region: '云南大理' },
+      { name: '丽江古城', order: 1, day: 2, region: '云南丽江' },
+    ])
+    vi.spyOn(openaiDriver, 'extractLocations').mockImplementation(mockExtract)
+
+    const result = await extractLocations('text', 'openai', 'sk-test')
+    const day2 = result.filter((r) => r.day === 2)
+    expect(day2[0].name).toBe('洱海')
+    expect(day2[0].region).toBe('云南大理')
+    expect(day2[1].name).toBe('丽江古城')
+    expect(day2.map((r) => r.order)).toEqual([1, 2])
+
+    vi.restoreAllMocks()
+  })
 })
