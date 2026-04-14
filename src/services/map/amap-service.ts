@@ -144,10 +144,20 @@ export async function planDrivingRouteForDay(
             if (route.steps && Array.isArray(route.steps)) {
               for (const step of route.steps) {
                 if (!step.path) continue
-                const coords = String(step.path).split(';')
-                for (const c of coords) {
-                  const [lng, lat] = c.split(',').map(Number)
-                  path.push([lng, lat])
+                if (Array.isArray(step.path)) {
+                  for (const p of step.path) {
+                    if (p && typeof p.lng === 'number' && typeof p.lat === 'number') {
+                      path.push([p.lng, p.lat])
+                    }
+                  }
+                } else {
+                  const coords = String(step.path).split(';')
+                  for (const c of coords) {
+                    const [lng, lat] = c.split(',').map(Number)
+                    if (!Number.isNaN(lng) && !Number.isNaN(lat)) {
+                      path.push([lng, lat])
+                    }
+                  }
                 }
               }
             }
