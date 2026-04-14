@@ -3,6 +3,7 @@ import { GripVertical, Trash2 } from 'lucide-react'
 import type { ExtractedLocation } from '../../types'
 
 export interface LocationCardProps {
+  id?: string
   location: ExtractedLocation
   dayColor?: string
   dragHandleProps?: React.HTMLAttributes<HTMLElement>
@@ -15,6 +16,7 @@ export interface LocationCardProps {
 }
 
 export function LocationCard({
+  id,
   location,
   dayColor = '#2563EB',
   dragHandleProps,
@@ -79,7 +81,7 @@ export function LocationCard({
   }
 
   return (
-    <li ref={setNodeRef} style={rootStyle} className={rootClasses}>
+    <li id={id} ref={setNodeRef} style={rootStyle} className={rootClasses}>
       <button
         type="button"
         aria-label="拖动排序"

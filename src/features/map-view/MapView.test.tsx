@@ -41,6 +41,7 @@ function createMockMarker(options: any) {
     options,
     setOpacity: vi.fn(function (v: number) { this.opacity = v }),
     setzIndex: vi.fn(function (v: number) { this.zIndex = v }),
+    on: vi.fn(),
     opacity: 1,
     zIndex: 10,
   }

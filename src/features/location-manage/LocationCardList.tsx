@@ -49,6 +49,7 @@ function SortableLocationCard({
 
   return (
     <LocationCard
+      id={`location-card-${location.id}`}
       location={location}
       dayColor={getDayColor(location.day).hex}
       setNodeRef={setNodeRef}
@@ -64,7 +65,10 @@ function SortableLocationCard({
 function DayDivider({ day }: { day: number }) {
   const color = getDayColor(day)
   return (
-    <li className="border-t border-gray-100 pt-2 mt-2 flex items-center gap-1.5">
+    <li
+      id={`day-group-${day}`}
+      className="border-t border-gray-100 pt-2 mt-2 flex items-center gap-1.5 scroll-mt-4"
+    >
       <span
         className="inline-block h-1.5 w-1.5 rounded-full"
         style={{ backgroundColor: color.hex }}

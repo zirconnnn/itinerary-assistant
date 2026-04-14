@@ -111,8 +111,8 @@ describe('planDrivingRouteForDay', () => {
 
     expect(polylines).toHaveLength(1)
     expect(MockAMap.Polyline).toHaveBeenCalledWith(
-      expect.any(Array),
       expect.objectContaining({
+        path: expect.any(Array),
         strokeColor: '#10B981',
         strokeWeight: 5,
         strokeOpacity: 0.9,

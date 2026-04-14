@@ -133,6 +133,16 @@ export const MapView = forwardRef<HTMLDivElement>((_, ref) => {
               anchor: 'center',
               zIndex: 10,
             })
+            marker.on('click', () => {
+              const el = document.getElementById(`location-card-${loc.id}`)
+              if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+                el.classList.add('ring-2', 'ring-blue-400', 'rounded-xl')
+                setTimeout(() => {
+                  el.classList.remove('ring-2', 'ring-blue-400', 'rounded-xl')
+                }, 1500)
+              }
+            })
             allMarkers.push(marker)
             markerDayMap.current.set(marker, day)
             points.push([result.lng, result.lat])

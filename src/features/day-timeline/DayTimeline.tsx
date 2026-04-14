@@ -50,7 +50,15 @@ export function DayTimeline() {
             <button
               key={day}
               type="button"
-              onClick={() => setSelectedDay(day)}
+              onClick={() => {
+                setSelectedDay(day)
+                setTimeout(() => {
+                  const el = document.getElementById(`day-group-${day}`)
+                  if (el) {
+                    el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                  }
+                }, 0)
+              }}
               className={[
                 dayTabBase,
                 isActive ? activeClasses : dayTabInactive,
