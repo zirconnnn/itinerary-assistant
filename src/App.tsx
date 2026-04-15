@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { MapPin, History, Image, Plus, Trash2 } from 'lucide-react'
+import { MapPin, History, Image, Plus, Trash2, X } from 'lucide-react'
 import { useItineraryStore } from './stores/itinerary-store'
 import { useHistoryStore } from './stores/history-store'
 import { TextInputPanel } from './features/text-input/TextInputPanel'
@@ -142,24 +142,25 @@ function App() {
         </div>
 
         {inputOpen && (
-          <div className="absolute inset-0 z-30">
+          <div className="fixed inset-0 z-50 flex items-center justify-center">
             <div
-              className="absolute inset-0 bg-black/20"
+              className="absolute inset-0 bg-black/40"
               onClick={() => setInputOpen(false)}
               aria-hidden="true"
             />
-            <div className="absolute inset-x-0 bottom-0 z-40 rounded-t-2xl bg-white shadow-[0_-4px_20px_rgba(0,0,0,0.12)]">
-              <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
-                <h2 className="text-lg font-semibold text-gray-900">输入攻略</h2>
+            <div className="relative z-10 max-h-[85vh] w-full max-w-lg overflow-hidden rounded-xl bg-white shadow-xl">
+              <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
+                <h2 className="text-xl font-semibold text-gray-900">输入攻略</h2>
                 <button
                   type="button"
                   onClick={() => setInputOpen(false)}
-                  className="rounded-md px-3 py-1.5 text-sm font-semibold text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-colors"
+                  className="rounded-md p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-colors"
+                  aria-label="关闭"
                 >
-                  收起
+                  <X className="h-5 w-5" />
                 </button>
               </div>
-              <div className="max-h-[70vh] overflow-y-auto p-4">
+              <div className="max-h-[70vh] overflow-y-auto p-5">
                 <TextInputPanel />
               </div>
             </div>
