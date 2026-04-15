@@ -2,13 +2,13 @@ import { useItineraryStore } from '../../stores/itinerary-store'
 import { getDayColor } from '../../lib/day-colors'
 
 const DAY_ACTIVE_CLASSES = [
-  'bg-blue-50 border-blue-300 text-blue-700 ring-2 ring-blue-200 ring-offset-1',
-  'bg-emerald-50 border-emerald-300 text-emerald-700 ring-2 ring-emerald-200 ring-offset-1',
-  'bg-amber-50 border-amber-300 text-amber-700 ring-2 ring-amber-200 ring-offset-1',
-  'bg-rose-50 border-rose-300 text-rose-700 ring-2 ring-rose-200 ring-offset-1',
-  'bg-violet-50 border-violet-300 text-violet-700 ring-2 ring-violet-200 ring-offset-1',
-  'bg-orange-50 border-orange-300 text-orange-700 ring-2 ring-orange-200 ring-offset-1',
-  'bg-cyan-50 border-cyan-300 text-cyan-700 ring-2 ring-cyan-200 ring-offset-1',
+  'bg-blue-50 border-blue-500 text-blue-700 shadow-sm',
+  'bg-emerald-50 border-emerald-500 text-emerald-700 shadow-sm',
+  'bg-amber-50 border-amber-500 text-amber-700 shadow-sm',
+  'bg-rose-50 border-rose-500 text-rose-700 shadow-sm',
+  'bg-violet-50 border-violet-500 text-violet-700 shadow-sm',
+  'bg-orange-50 border-orange-500 text-orange-700 shadow-sm',
+  'bg-cyan-50 border-cyan-500 text-cyan-700 shadow-sm',
 ]
 
 export function DayTimeline() {
