@@ -161,7 +161,7 @@ function App() {
                 </button>
               </div>
               <div className="flex-1 overflow-y-auto">
-                <TextInputPanel />
+                <TextInputPanel onExtractSuccess={() => setInputOpen(false)} />
               </div>
             </div>
           </div>

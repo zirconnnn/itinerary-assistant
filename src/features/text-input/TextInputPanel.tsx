@@ -5,7 +5,11 @@ import { ApiKeyInput } from '../llm-extract/ApiKeyInput'
 import { SAMPLE_ITINERARY } from '../workspace/SampleItinerary'
 import { extractLocations } from '../../services/llm/client'
 
-export function TextInputPanel() {
+interface TextInputPanelProps {
+  onExtractSuccess?: () => void
+}
+
+export function TextInputPanel({ onExtractSuccess }: TextInputPanelProps) {
   const {
     sourceText,
     setSourceText,
@@ -36,6 +40,7 @@ export function TextInputPanel() {
     try {
       const locations = await extractLocations(sourceText, selectedProvider, apiKey)
       setExtractionSuccess(locations)
+      onExtractSuccess?.()
     } catch (err) {
       setExtractionError(err instanceof Error ? err.message : '未知错误')
     }
