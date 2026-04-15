@@ -47,8 +47,22 @@ function App() {
       <aside className="relative flex w-[360px] shrink-0 flex-col bg-[#F9FAFB]">
         <div className="flex min-h-0 flex-1 flex-col">
           <DayTimeline />
-          <div className="border-b border-gray-100 bg-white p-4 text-base font-semibold text-gray-900">
-            共 {extractedLocations?.length ?? 0} 个地点
+          <div className="flex items-center justify-between border-b border-gray-100 bg-white p-4 text-base font-semibold text-gray-900">
+            <span>共 {extractedLocations?.length ?? 0} 个地点</span>
+            {hasLocations && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (window.confirm('删除地点: 确定要删除全部地点吗？此操作不可撤销。')) {
+                    resetExtraction()
+                  }
+                }}
+                className="flex h-8 w-8 items-center justify-center rounded-md text-[#DC2626] hover:bg-red-50 transition-colors"
+                title="清空全部"
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            )}
           </div>
           <div className="flex-1 overflow-y-auto p-6">
             {hasLocations ? (
@@ -87,20 +101,6 @@ function App() {
             </div>
 
             <div className="flex items-center gap-1.5">
-              {hasLocations && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (window.confirm('删除地点: 确定要删除全部地点吗？此操作不可撤销。')) {
-                      resetExtraction()
-                    }
-                  }}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#DC2626] hover:bg-red-50 transition-colors"
-                  title="清空全部"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
-              )}
               <button
                 type="button"
                 disabled={!isConfirmed}
