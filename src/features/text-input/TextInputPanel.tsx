@@ -43,12 +43,9 @@ export function TextInputPanel() {
 
   return (
     <div className="relative flex flex-col gap-6 p-6">
-      <div>
-        <h1 className="text-xl font-semibold text-gray-900">旅游攻略路线图</h1>
-        <p className="mt-2 text-sm text-gray-500">
-          在左侧粘贴攻略，AI 将提取地点并生成地图路线
-        </p>
-      </div>
+      <p className="text-sm text-gray-500">
+        粘贴你的旅游攻略，AI 会自动提取地点并生成地图路线。
+      </p>
 
       <div className="flex flex-col gap-4">
         <div className="relative">
