@@ -148,8 +148,8 @@ function App() {
               onClick={() => setInputOpen(false)}
               aria-hidden="true"
             />
-            <div className="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-hidden rounded-xl bg-white shadow-xl">
-              <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
+            <div className="relative z-10 flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl bg-white shadow-xl">
+              <div className="flex shrink-0 items-center justify-between border-b border-gray-100 px-5 py-4">
                 <h2 className="text-xl font-semibold text-gray-900">输入攻略</h2>
                 <button
                   type="button"
@@ -160,7 +160,7 @@ function App() {
                   <X className="h-5 w-5" />
                 </button>
               </div>
-              <div className="max-h-[70vh] overflow-y-auto p-4">
+              <div className="flex-1 overflow-y-auto">
                 <TextInputPanel />
               </div>
             </div>

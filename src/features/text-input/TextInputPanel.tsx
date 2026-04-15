@@ -44,7 +44,7 @@ export function TextInputPanel() {
   return (
     <div className="relative flex flex-col gap-3 p-4">
       <p className="text-sm text-gray-500">
-        粘贴你的旅游攻略，AI 会自动提取地点并生成地图路线。
+        输入你的旅游攻略，AI 会自动提取地点并生成地图路线。
       </p>
 
       <div className="flex flex-col gap-3">
@@ -94,19 +94,21 @@ export function TextInputPanel() {
         <ApiKeyInput value={amapSecurityCode} onChange={setAmapSecurityCode} placeholder="如启用了安全密钥，请在此输入（可选）" />
       </div>
 
-      <button
-        type="button"
-        disabled={!canExtract || isExtracting}
-        onClick={handleExtract}
-        className={[
-          'mt-auto w-full rounded-lg py-3 text-base font-semibold text-white transition-colors',
-          canExtract && !isExtracting
-            ? 'bg-[#2563EB] hover:bg-blue-700'
-            : 'bg-gray-300 cursor-not-allowed',
-        ].join(' ')}
-      >
-        {isExtracting ? '提取中...' : '提取地点'}
-      </button>
+      <div className="sticky bottom-0 -mx-4 mt-2 border-t border-gray-100 bg-white px-4 py-3">
+        <button
+          type="button"
+          disabled={!canExtract || isExtracting}
+          onClick={handleExtract}
+          className={[
+            'w-full rounded-lg py-3 text-base font-semibold text-white transition-colors',
+            canExtract && !isExtracting
+              ? 'bg-[#2563EB] hover:bg-blue-700'
+              : 'bg-gray-300 cursor-not-allowed',
+          ].join(' ')}
+        >
+          {isExtracting ? '提取中...' : '提取地点'}
+        </button>
+      </div>
 
       {isError && (
         <p className="text-sm text-[#DC2626]">
