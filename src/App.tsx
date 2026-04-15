@@ -65,13 +65,13 @@ function App() {
           </div>
         </div>
 
-        <div className="border-t border-gray-200 bg-white p-3 shadow-[0_-2px_8px_rgba(0,0,0,0.04)]">
+        <div className="border-t border-gray-200 bg-white p-2 shadow-[0_-2px_8px_rgba(0,0,0,0.04)]">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => setInputOpen(true)}
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-[#2563EB] text-white shadow-sm hover:bg-blue-700 transition-colors"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#2563EB] text-white shadow-sm hover:bg-blue-700 transition-colors"
                 title="新建攻略"
               >
                 <Plus className="h-5 w-5" />
@@ -79,22 +79,22 @@ function App() {
               <button
                 type="button"
                 onClick={() => setHistoryOpen(true)}
-                className="flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
+                className="flex shrink-0 items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
               >
                 <History className="h-4 w-4" />
-                历史
+                <span className="hidden sm:inline">历史</span>
               </button>
               <button
                 type="button"
                 onClick={() => setExportOpen(true)}
-                className="flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
+                className="flex shrink-0 items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
               >
                 <Image className="h-4 w-4" />
-                导出
+                <span className="hidden sm:inline">导出</span>
               </button>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               {hasLocations && (
                 <button
                   type="button"
@@ -103,7 +103,7 @@ function App() {
                       resetExtraction()
                     }
                   }}
-                  className="flex h-9 w-9 items-center justify-center rounded-lg text-[#DC2626] hover:bg-red-50 transition-colors"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#DC2626] hover:bg-red-50 transition-colors"
                   title="清空全部"
                 >
                   <Trash2 className="h-4 w-4" />
@@ -118,7 +118,7 @@ function App() {
                   }
                 }}
                 className={[
-                  'rounded-lg px-3 py-2 text-sm font-semibold transition-colors',
+                  'shrink-0 rounded-lg px-3 py-2 text-sm font-semibold transition-colors',
                   isConfirmed
                     ? 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
                     : 'bg-gray-100 text-gray-400 cursor-not-allowed',
@@ -131,7 +131,7 @@ function App() {
                 disabled={!hasLocations}
                 onClick={confirmLocations}
                 className={[
-                  'rounded-lg px-3 py-2 text-sm font-semibold text-white transition-colors',
+                  'shrink-0 rounded-lg px-4 py-2 text-sm font-semibold text-white transition-colors shadow-sm',
                   hasLocations ? 'bg-[#2563EB] hover:bg-blue-700' : 'bg-gray-300 cursor-not-allowed',
                 ].join(' ')}
               >
