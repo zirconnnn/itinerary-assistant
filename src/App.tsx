@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { MapPin, History, Image, Plus, Trash2, X } from 'lucide-react'
+import { MapPin, History, Image, Plus, Trash2, X, Save, Route } from 'lucide-react'
 import { useItineraryStore } from './stores/itinerary-store'
 import { useHistoryStore } from './stores/history-store'
 import { TextInputPanel } from './features/text-input/TextInputPanel'
@@ -110,12 +110,13 @@ function App() {
                   }
                 }}
                 className={[
-                  'shrink-0 rounded-lg px-3 py-2 text-sm font-semibold transition-colors',
+                  'flex shrink-0 items-center gap-1 rounded-lg px-3 py-2 text-sm font-semibold transition-colors',
                   isConfirmed
                     ? 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
                     : 'bg-gray-100 text-gray-400 cursor-not-allowed',
                 ].join(' ')}
               >
+                <Save className="h-4 w-4" />
                 保存
               </button>
               <button
@@ -123,10 +124,11 @@ function App() {
                 disabled={!hasLocations}
                 onClick={confirmLocations}
                 className={[
-                  'shrink-0 rounded-lg px-4 py-2 text-sm font-semibold text-white transition-colors shadow-sm',
+                  'flex shrink-0 items-center gap-1 rounded-lg px-4 py-2 text-sm font-semibold text-white transition-colors shadow-sm',
                   hasLocations ? 'bg-[#2563EB] hover:bg-blue-700' : 'bg-gray-300 cursor-not-allowed',
                 ].join(' ')}
               >
+                <Route className="h-4 w-4" />
                 生成
               </button>
             </div>
