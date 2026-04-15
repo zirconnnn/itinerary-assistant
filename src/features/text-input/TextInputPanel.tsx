@@ -42,12 +42,8 @@ export function TextInputPanel() {
   }
 
   return (
-    <div className="relative flex flex-col gap-3 p-6">
-      <p className="text-sm text-gray-500">
-        粘贴你的旅游攻略，AI 会自动提取地点并生成地图路线。
-      </p>
-
-      <div className="flex flex-col gap-4">
+    <div className="relative flex flex-col gap-3 p-4">
+      <div className="flex flex-col gap-3">
         <div className="relative">
           <textarea
             value={sourceText}
