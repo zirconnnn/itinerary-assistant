@@ -26,11 +26,18 @@ function App() {
   const [historyOpen, setHistoryOpen] = useState(false)
   const [exportOpen, setExportOpen] = useState(false)
   const [inputOpen, setInputOpen] = useState(false)
+  const [saveSuccess, setSaveSuccess] = useState(false)
   const mapContainerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     useItineraryStore.persist.rehydrate().then(() => setHydrated(true))
   }, [])
+
+  useEffect(() => {
+    if (!saveSuccess) return
+    const timer = setTimeout(() => setSaveSuccess(false), 2000)
+    return () => clearTimeout(timer)
+  }, [saveSuccess])
 
   if (!hydrated) {
     return (
@@ -80,7 +87,12 @@ function App() {
           </div>
         </div>
 
-        <div className="border-t border-gray-200 bg-white p-2 shadow-[0_-2px_8px_rgba(0,0,0,0.04)]">
+        <div className="relative border-t border-gray-200 bg-white p-2 shadow-[0_-2px_8px_rgba(0,0,0,0.04)]">
+          {saveSuccess && (
+            <div className="absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded-full bg-gray-900 px-3 py-1 text-xs font-semibold text-white shadow-lg">
+              已保存
+            </div>
+          )}
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
               <button
@@ -111,6 +123,7 @@ function App() {
                       { sourceText, extractedLocations, selectedDay },
                       activeHistoryId ?? undefined
                     )
+                    setSaveSuccess(true)
                   }
                 }}
                 className={[
