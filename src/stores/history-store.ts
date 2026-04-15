@@ -64,7 +64,7 @@ export const useHistoryStore = create<HistoryState>()(
         extractedLocations: entry.extractedLocations,
         selectedDay: entry.selectedDay,
         confirmationStatus: 'confirmed',
-        confirmedLocations: entry.extractedLocations,
+        confirmedLocations: null,
       }),
     }),
     {
