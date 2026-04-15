@@ -60,8 +60,8 @@ export function TextInputPanel() {
           />
           <div
             className={[
-              'absolute bottom-3 right-3 text-xs',
-              isOverLimit ? 'text-[#F59E0B]' : 'text-gray-400',
+              'absolute bottom-3 right-3 rounded-md bg-white/80 px-1.5 py-0.5 text-xs backdrop-blur-sm',
+              isOverLimit ? 'text-[#F59E0B]' : 'text-gray-500',
             ].join(' ')}
           >
             {charCount} / 5000
