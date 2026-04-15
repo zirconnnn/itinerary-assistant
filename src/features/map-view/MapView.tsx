@@ -21,6 +21,7 @@ export const MapView = forwardRef<HTMLDivElement>((_, ref) => {
   const polylinesRef = useRef<AMap.Polyline[]>([])
   const markerDayMap = useRef(new Map<AMap.Marker, number>())
   const polylineDayMap = useRef(new Map<AMap.Polyline, number>())
+  const markerByLocationIdRef = useRef(new Map<string, AMap.Marker>())
 
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle')
   const [errorMessage, setErrorMessage] = useState<string>('')
@@ -30,6 +31,7 @@ export const MapView = forwardRef<HTMLDivElement>((_, ref) => {
   const amapSecurityCode = useItineraryStore((state) => state.amapSecurityCode)
   const confirmedLocations = useItineraryStore((state) => state.confirmedLocations)
   const selectedDay = useItineraryStore((state) => state.selectedDay)
+  const focusedLocationId = useItineraryStore((state) => state.focusedLocationId)
 
   useEffect(() => {
     const container = containerRef.current
@@ -38,6 +40,7 @@ export const MapView = forwardRef<HTMLDivElement>((_, ref) => {
 
     const currentMarkerDayMap = markerDayMap.current
     const currentPolylineDayMap = polylineDayMap.current
+    const currentMarkerByLocationId = markerByLocationIdRef.current
 
     let mounted = true
 
@@ -70,6 +73,7 @@ export const MapView = forwardRef<HTMLDivElement>((_, ref) => {
       polylinesRef.current = []
       currentMarkerDayMap.clear()
       currentPolylineDayMap.clear()
+      currentMarkerByLocationId.clear()
       setMapReady(false)
     }
   }, [amapKey, amapSecurityCode])
@@ -85,6 +89,7 @@ export const MapView = forwardRef<HTMLDivElement>((_, ref) => {
       polylinesRef.current = []
       markerDayMap.current.clear()
       polylineDayMap.current.clear()
+      markerByLocationIdRef.current.clear()
       queueMicrotask(() => {
         setStatus('idle')
         setErrorMessage('')
@@ -104,6 +109,7 @@ export const MapView = forwardRef<HTMLDivElement>((_, ref) => {
       polylinesRef.current = []
       markerDayMap.current.clear()
       polylineDayMap.current.clear()
+      markerByLocationIdRef.current.clear()
 
       try {
         const dayGroups = new Map<number, typeof confirmedLocations>()
@@ -151,6 +157,7 @@ export const MapView = forwardRef<HTMLDivElement>((_, ref) => {
             })
             allMarkers.push(marker)
             markerDayMap.current.set(marker, day)
+            markerByLocationIdRef.current.set(loc.id, marker)
             points.push([result.lng, result.lat])
           })
 
@@ -237,6 +244,18 @@ export const MapView = forwardRef<HTMLDivElement>((_, ref) => {
       map.setFitView([...selectedMarkers, ...selectedPolylines], false, [60, 60, 60, 60], 18)
     }
   }, [selectedDay])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !focusedLocationId) return
+    const marker = markerByLocationIdRef.current.get(focusedLocationId)
+    if (marker) {
+      const position = marker.getPosition()
+      if (position) {
+        map.setCenter(position)
+      }
+    }
+  }, [focusedLocationId])
 
   const showSegmentWarning = (confirmedLocations?.length ?? 0) > 18
 

@@ -21,6 +21,7 @@ export interface ItineraryActions {
   setAmapSecurityCode: (code: string) => void
   setApiKey: (key: string) => void
   setActiveHistoryId: (id: string | null) => void
+  setFocusedLocationId: (id: string | null) => void
 }
 
 interface State extends ItineraryActions {
@@ -36,6 +37,7 @@ interface State extends ItineraryActions {
   apiKey: string
   selectedDay: number | null
   activeHistoryId: string | null
+  focusedLocationId: string | null
 }
 
 export const useItineraryStore = create<State>()(
@@ -53,6 +55,7 @@ export const useItineraryStore = create<State>()(
       apiKey: '',
       selectedDay: null,
       activeHistoryId: null,
+      focusedLocationId: null,
 
       setSourceText: (text: string) => set({ sourceText: text }),
 
@@ -81,6 +84,7 @@ export const useItineraryStore = create<State>()(
           confirmedLocations: null,
           selectedDay: null,
           activeHistoryId: null,
+          focusedLocationId: null,
         }),
 
       updateLocationName: (id: string, name: string) =>
@@ -141,6 +145,8 @@ export const useItineraryStore = create<State>()(
       setApiKey: (key: string) => set({ apiKey: key }),
 
       setActiveHistoryId: (id: string | null) => set({ activeHistoryId: id }),
+
+      setFocusedLocationId: (id: string | null) => set({ focusedLocationId: id }),
     }),
     {
       name: 'itinerary-storage',
@@ -155,6 +161,7 @@ export const useItineraryStore = create<State>()(
         confirmationStatus: state.confirmationStatus,
         confirmedLocations: state.confirmedLocations,
         activeHistoryId: state.activeHistoryId,
+        focusedLocationId: state.focusedLocationId,
       }),
     }
   )

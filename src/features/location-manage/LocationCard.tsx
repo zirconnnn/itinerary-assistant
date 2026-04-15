@@ -13,6 +13,7 @@ export interface LocationCardProps {
   isOverlay?: boolean
   onSave: (name: string) => void
   onDelete: () => void
+  onCenterMap?: () => void
 }
 
 export function LocationCard({
@@ -26,6 +27,7 @@ export function LocationCard({
   isOverlay,
   onSave,
   onDelete,
+  onCenterMap,
 }: LocationCardProps) {
   const [isEditing, setIsEditing] = useState(false)
   const [draft, setDraft] = useState(location.name)
@@ -77,12 +79,16 @@ export function LocationCard({
   }
 
   return (
-    <li id={id} ref={setNodeRef} style={rootStyle} className={rootClasses}>
+    <li id={id} ref={setNodeRef} style={rootStyle} className={rootClasses} onClick={onCenterMap}>
       <button
         type="button"
         aria-label="拖动排序"
         className="shrink-0 p-2 text-gray-400 hover:text-gray-600 touch-none"
         {...dragHandleProps}
+        onPointerDown={(e) => {
+          dragHandleProps?.onPointerDown?.(e as unknown as React.PointerEvent<HTMLElement>)
+          e.stopPropagation()
+        }}
       >
         <GripVertical size={20} />
       </button>
@@ -124,7 +130,10 @@ export function LocationCard({
 
       <button
         type="button"
-        onClick={onDelete}
+        onClick={(e) => {
+          e.stopPropagation()
+          onDelete()
+        }}
         aria-label="删除"
         className="shrink-0 p-2 text-gray-400 hover:text-red-600"
       >

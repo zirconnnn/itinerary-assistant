@@ -28,10 +28,12 @@ function SortableLocationCard({
   location,
   onSave,
   onDelete,
+  onCenterMap,
 }: {
   location: ExtractedLocation
   onSave: (name: string) => void
   onDelete: () => void
+  onCenterMap?: () => void
 }) {
   const {
     attributes,
@@ -58,6 +60,7 @@ function SortableLocationCard({
       isDragging={isDragging}
       onSave={onSave}
       onDelete={onDelete}
+      onCenterMap={onCenterMap}
     />
   )
 }
@@ -83,6 +86,7 @@ export function LocationCardList() {
   const updateLocationOrderAfterDrag = useItineraryStore((state) => state.updateLocationOrderAfterDrag)
   const updateLocationName = useItineraryStore((state) => state.updateLocationName)
   const deleteLocation = useItineraryStore((state) => state.deleteLocation)
+  const setFocusedLocationId = useItineraryStore((state) => state.setFocusedLocationId)
 
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 10 } }),
@@ -151,6 +155,7 @@ export function LocationCardList() {
                   location={location}
                   onSave={(name) => updateLocationName(location.id, name)}
                   onDelete={() => deleteLocation(location.id)}
+                  onCenterMap={() => setFocusedLocationId(location.id)}
                 />
               ))}
             </div>
