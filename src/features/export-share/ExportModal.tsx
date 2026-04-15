@@ -33,8 +33,11 @@ export function ExportModal({ isOpen, onClose, mapContainerRef }: ExportModalPro
 
   const exportWidth = ratio === '9:16' ? 720 : 1080
   const exportHeight = ratio === '9:16' ? 1280 : 1080
-  const previewWidth = 180
-  const scale = previewWidth / exportWidth
+  const containerWidth = 180
+  const containerHeight = 240 // h-60
+  const scale = Math.min(containerWidth / exportWidth, containerHeight / exportHeight)
+  const previewWidth = exportWidth * scale
+  const previewHeight = exportHeight * scale
 
   const handleDownload = async () => {
     if (!exportRef.current) {
@@ -121,7 +124,7 @@ export function ExportModal({ isOpen, onClose, mapContainerRef }: ExportModalPro
           <div
             style={{
               width: previewWidth,
-              height: exportHeight * scale,
+              height: previewHeight,
             }}
             className="relative overflow-hidden rounded-md bg-white shadow-sm"
           >
