@@ -160,7 +160,7 @@ function App() {
                   <X className="h-5 w-5" />
                 </button>
               </div>
-              <div className="max-h-[70vh] overflow-y-auto p-5">
+              <div className="max-h-[70vh] overflow-y-auto p-4">
                 <TextInputPanel />
               </div>
             </div>
