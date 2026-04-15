@@ -56,7 +56,7 @@ export function TextInputPanel() {
             value={sourceText}
             onChange={(e) => setSourceText(e.target.value)}
             placeholder="在此粘贴你的旅游攻略..."
-            className="w-full min-h-[200px] resize-y rounded-xl bg-[#F9FAFB] p-4 text-base leading-relaxed outline-none ring-1 ring-inset ring-gray-200 placeholder:text-gray-400 focus:ring-2 focus:ring-[#2563EB]"
+            className="w-full min-h-[200px] resize-y rounded-xl bg-[#F9FAFB] p-4 pb-10 text-base leading-relaxed outline-none ring-1 ring-inset ring-gray-200 placeholder:text-gray-400 focus:ring-2 focus:ring-[#2563EB]"
           />
           <div
             className={[
