@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { toPng } from 'html-to-image'
 
 interface ExportPreviewProps {
@@ -23,7 +23,6 @@ export function ExportPreview({
 
   useEffect(() => {
     if (!mapContainerRef) {
-      setMapDataUrl(null)
       return
     }
     const timer = setTimeout(() => {

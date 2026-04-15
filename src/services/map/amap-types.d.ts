@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-unused-vars */
 declare namespace AMap {
   class Geocoder {
     constructor(opts?: { city?: string; radius?: number });

@@ -7,7 +7,7 @@ import { ExportPreview } from './ExportPreview'
 interface ExportModalProps {
   isOpen: boolean
   onClose: () => void
-  mapContainerRef: HTMLDivElement | null
+  mapContainerRef: React.RefObject<HTMLDivElement | null>
 }
 
 export function ExportModal({ isOpen, onClose, mapContainerRef }: ExportModalProps) {

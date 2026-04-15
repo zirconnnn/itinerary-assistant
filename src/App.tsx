@@ -173,7 +173,7 @@ function App() {
       </main>
 
       <HistoryDrawer isOpen={historyOpen} onClose={() => setHistoryOpen(false)} />
-      <ExportModal isOpen={exportOpen} onClose={() => setExportOpen(false)} mapContainerRef={mapContainerRef.current} />
+      <ExportModal isOpen={exportOpen} onClose={() => setExportOpen(false)} mapContainerRef={mapContainerRef} />
     </div>
   )
 }

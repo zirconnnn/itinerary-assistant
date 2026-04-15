@@ -1,5 +1,6 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, act } from '@testing-library/react'
+import { render, act } from '@testing-library/react'
 import { MapView } from './MapView'
 
 const mockMarkers: any[] = []
@@ -120,7 +121,7 @@ vi.mock('../../services/map/amap-service', () => {
   }
 })
 
-let mockStoreState: any = {
+const mockStoreState: any = {
   amapKey: 'test-key',
   amapSecurityCode: '',
   confirmedLocations: [
@@ -135,8 +136,6 @@ let mockStoreState: any = {
 vi.mock('../../stores/itinerary-store', () => ({
   useItineraryStore: vi.fn((selector: any) => selector(mockStoreState)),
 }))
-
-import { useItineraryStore } from '../../stores/itinerary-store'
 
 describe('MapView', () => {
   beforeEach(() => {
@@ -155,7 +154,7 @@ describe('MapView', () => {
   })
 
   it('creates markers with per-day badge colors', async () => {
-    const { rerender } = render(<MapView />)
+    render(<MapView />)
     await act(async () => {
       await new Promise((r) => setTimeout(r, 50))
     })
@@ -167,7 +166,7 @@ describe('MapView', () => {
   })
 
   it('creates separate polylines per day', async () => {
-    const { rerender } = render(<MapView />)
+    render(<MapView />)
     await act(async () => {
       await new Promise((r) => setTimeout(r, 50))
     })

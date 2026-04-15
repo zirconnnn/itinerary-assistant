@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useRef, useState } from 'react'
+import { forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Map as MapIcon, Loader2 } from 'lucide-react'
 import { useItineraryStore } from '../../stores/itinerary-store'
 import { initMap, cleanupMap, batchGeocode, planDrivingRouteForDay } from '../../services/map/amap-service'
@@ -36,6 +36,9 @@ export const MapView = forwardRef<HTMLDivElement>((_, ref) => {
     const key = amapKey.trim()
     if (!container || !key) return
 
+    const currentMarkerDayMap = markerDayMap.current
+    const currentPolylineDayMap = polylineDayMap.current
+
     let mounted = true
 
     initMap(container, key, amapSecurityCode.trim() || undefined)
@@ -59,18 +62,19 @@ export const MapView = forwardRef<HTMLDivElement>((_, ref) => {
 
     return () => {
       mounted = false
-      cleanupMap(mapRef.current, containerRef.current)
+      const mapToCleanup = mapRef.current
+      cleanupMap(mapToCleanup, container)
       mapRef.current = null
       AMapRef.current = null
       markersRef.current = []
       polylinesRef.current = []
-      markerDayMap.current.clear()
-      polylineDayMap.current.clear()
+      currentMarkerDayMap.clear()
+      currentPolylineDayMap.clear()
       setMapReady(false)
     }
   }, [amapKey, amapSecurityCode])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const map = mapRef.current
     const AMap = AMapRef.current
     if (!map || !AMap) return
@@ -81,8 +85,10 @@ export const MapView = forwardRef<HTMLDivElement>((_, ref) => {
       polylinesRef.current = []
       markerDayMap.current.clear()
       polylineDayMap.current.clear()
-      setStatus('idle')
-      setErrorMessage('')
+      queueMicrotask(() => {
+        setStatus('idle')
+        setErrorMessage('')
+      })
       return
     }
 
@@ -207,8 +213,9 @@ export const MapView = forwardRef<HTMLDivElement>((_, ref) => {
     markersRef.current.forEach((marker) => {
       const day = markerDayMap.current.get(marker)
       const isSelected = selectedDay == null || day === selectedDay
-      if (typeof (marker as any).setOpacity === 'function') {
-        marker.setOpacity(isSelected ? 1.0 : 0.45)
+      const markerWithOpacity = marker as unknown as { setOpacity?: (opacity: number) => void }
+      if (typeof markerWithOpacity.setOpacity === 'function') {
+        markerWithOpacity.setOpacity(isSelected ? 1.0 : 0.45)
       }
       marker.setzIndex(isSelected ? 20 : 10)
     })

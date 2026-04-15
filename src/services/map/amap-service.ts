@@ -1,13 +1,21 @@
 import AMapLoader from '@amap/amap-jsapi-loader'
 import type { ExtractedLocation } from '../../types'
 
+interface AMapSecurityConfig {
+  securityJsCode?: string
+}
+
+interface WindowWithSecurity extends Window {
+  _AMapSecurityConfig?: AMapSecurityConfig
+}
+
 export async function initMap(
   container: HTMLDivElement,
   key: string,
   securityCode?: string
 ): Promise<{ AMap: typeof AMap; map: AMap.Map }> {
   if (securityCode) {
-    ;(window as any)._AMapSecurityConfig = {
+    ;(window as WindowWithSecurity)._AMapSecurityConfig = {
       securityJsCode: securityCode,
     }
   }
@@ -29,10 +37,7 @@ export async function initMap(
   return { AMap, map }
 }
 
-export function cleanupMap(
-  map: AMap.Map | null,
-  _container: HTMLDivElement | null
-): void {
+export function cleanupMap(map: AMap.Map | null): void {
   if (map) {
     map.clearMap()
     map.clearEvents()
@@ -149,8 +154,11 @@ export async function planDrivingRouteForDay(
                 if (!Number.isNaN(lng) && !Number.isNaN(lat)) {
                   path.push([lng, lat])
                 }
-              } else if (p && typeof (p as any).lng === 'number' && typeof (p as any).lat === 'number') {
-                path.push([(p as any).lng, (p as any).lat])
+              } else if (p && typeof p === 'object' && 'lng' in p && 'lat' in p) {
+                const maybe = p as { lng: unknown; lat: unknown }
+                if (typeof maybe.lng === 'number' && typeof maybe.lat === 'number') {
+                  path.push([maybe.lng, maybe.lat])
+                }
               }
             }
 

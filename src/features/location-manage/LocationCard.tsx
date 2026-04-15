@@ -38,10 +38,6 @@ export function LocationCard({
     }
   }, [isEditing])
 
-  useEffect(() => {
-    setDraft(location.name)
-  }, [location.name])
-
   const handleSave = () => {
     const trimmed = draft.trim()
     if (trimmed === '') {
@@ -112,7 +108,10 @@ export function LocationCard({
         ) : (
           <button
             type="button"
-            onClick={() => setIsEditing(true)}
+            onClick={() => {
+              setDraft(location.name)
+              setIsEditing(true)
+            }}
             className="text-left text-base font-semibold text-gray-900 hover:text-[#2563EB]"
           >
             {location.name}
