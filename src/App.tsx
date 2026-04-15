@@ -84,14 +84,6 @@ function App() {
                 <History className="h-4 w-4" />
                 <span className="hidden sm:inline">历史</span>
               </button>
-              <button
-                type="button"
-                onClick={() => setExportOpen(true)}
-                className="flex shrink-0 items-center gap-1 rounded-lg border border-gray-200 bg-white px-2.5 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
-              >
-                <Image className="h-4 w-4" />
-                <span className="hidden sm:inline">导出</span>
-              </button>
             </div>
 
             <div className="flex items-center gap-1.5">
@@ -170,6 +162,14 @@ function App() {
 
       <main className="relative flex-1 bg-white">
         <MapView ref={mapContainerRef} />
+        <button
+          type="button"
+          onClick={() => setExportOpen(true)}
+          className="absolute right-4 top-4 z-20 flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white/80 px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm backdrop-blur-sm hover:bg-white transition-colors"
+        >
+          <Image className="h-4 w-4" />
+          导出图片
+        </button>
       </main>
 
       <HistoryDrawer isOpen={historyOpen} onClose={() => setHistoryOpen(false)} />
