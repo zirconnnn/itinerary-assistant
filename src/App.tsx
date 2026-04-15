@@ -17,6 +17,7 @@ function App() {
     confirmLocations,
     resetExtraction,
     selectedDay,
+    activeHistoryId,
   } = useItineraryStore()
   const addHistoryEntry = useHistoryStore((state) => state.addHistoryEntry)
   const hasLocations = extractedLocations && extractedLocations.length > 0
@@ -106,7 +107,10 @@ function App() {
                 disabled={!isConfirmed}
                 onClick={() => {
                   if (extractedLocations) {
-                    addHistoryEntry({ sourceText, extractedLocations, selectedDay })
+                    addHistoryEntry(
+                      { sourceText, extractedLocations, selectedDay },
+                      activeHistoryId ?? undefined
+                    )
                   }
                 }}
                 className={[

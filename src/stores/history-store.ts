@@ -4,11 +4,14 @@ import type { ExtractedLocation, HistoryEntry } from '../types'
 
 interface HistoryState {
   history: HistoryEntry[]
-  addHistoryEntry: (payload: {
-    sourceText: string
-    extractedLocations: ExtractedLocation[]
-    selectedDay: number | null
-  }) => void
+  addHistoryEntry: (
+    payload: {
+      sourceText: string
+      extractedLocations: ExtractedLocation[]
+      selectedDay: number | null
+    },
+    replaceId?: string
+  ) => void
   renameHistoryEntry: (id: string, title: string) => void
   deleteHistoryEntry: (id: string) => void
   clearHistory: () => void
@@ -16,7 +19,7 @@ interface HistoryState {
     sourceText: string
     extractedLocations: ExtractedLocation[]
     selectedDay: number | null
-    confirmationStatus: 'idle'
+    confirmationStatus: 'confirmed'
     confirmedLocations: null
   }
 }
@@ -26,8 +29,8 @@ export const useHistoryStore = create<HistoryState>()(
     (set) => ({
       history: [],
 
-      addHistoryEntry: (payload) => {
-        const id = crypto.randomUUID()
+      addHistoryEntry: (payload, replaceId) => {
+        const id = replaceId || crypto.randomUUID()
         const firstLine = payload.sourceText.split('\n')[0].trim()
         const title = firstLine.slice(0, 15) + (firstLine.length > 15 ? '…' : '')
         const entry: HistoryEntry = {
@@ -37,7 +40,12 @@ export const useHistoryStore = create<HistoryState>()(
           createdAt: Date.now(),
         }
         set((state) => {
-          const next = [entry, ...state.history]
+          let next: HistoryEntry[]
+          if (replaceId && state.history.some((h) => h.id === replaceId)) {
+            next = state.history.map((h) => (h.id === replaceId ? entry : h))
+          } else {
+            next = [entry, ...state.history]
+          }
           if (next.length > 50) {
             return { history: next.slice(0, 50) }
           }

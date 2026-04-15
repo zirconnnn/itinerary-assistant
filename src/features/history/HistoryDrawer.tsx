@@ -25,7 +25,7 @@ export function HistoryDrawer({ isOpen, onClose }: HistoryDrawerProps) {
       }
     }
     const stateUpdate = loadHistoryEntry(entry)
-    useItineraryStore.setState(stateUpdate)
+    useItineraryStore.setState({ ...stateUpdate, activeHistoryId: entry.id })
     onClose()
   }
 

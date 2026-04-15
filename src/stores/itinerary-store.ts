@@ -20,6 +20,7 @@ export interface ItineraryActions {
   setAmapKey: (key: string) => void
   setAmapSecurityCode: (code: string) => void
   setApiKey: (key: string) => void
+  setActiveHistoryId: (id: string | null) => void
 }
 
 interface State extends ItineraryActions {
@@ -34,6 +35,7 @@ interface State extends ItineraryActions {
   amapSecurityCode: string
   apiKey: string
   selectedDay: number | null
+  activeHistoryId: string | null
 }
 
 export const useItineraryStore = create<State>()(
@@ -50,6 +52,7 @@ export const useItineraryStore = create<State>()(
       amapSecurityCode: '',
       apiKey: '',
       selectedDay: null,
+      activeHistoryId: null,
 
       setSourceText: (text: string) => set({ sourceText: text }),
 
@@ -57,7 +60,11 @@ export const useItineraryStore = create<State>()(
         set({ extractionStatus: 'extracting', extractionError: null }),
 
       setExtractionSuccess: (locations: ExtractedLocation[]) =>
-        set({ extractionStatus: 'success', extractedLocations: locations }),
+        set({
+          extractionStatus: 'success',
+          extractedLocations: locations,
+          activeHistoryId: null,
+        }),
 
       setExtractionError: (error: string) =>
         set({ extractionStatus: 'error', extractionError: error }),
@@ -73,6 +80,7 @@ export const useItineraryStore = create<State>()(
           confirmationStatus: 'idle',
           confirmedLocations: null,
           selectedDay: null,
+          activeHistoryId: null,
         }),
 
       updateLocationName: (id: string, name: string) =>
@@ -131,6 +139,8 @@ export const useItineraryStore = create<State>()(
       setAmapSecurityCode: (code: string) => set({ amapSecurityCode: code }),
 
       setApiKey: (key: string) => set({ apiKey: key }),
+
+      setActiveHistoryId: (id: string | null) => set({ activeHistoryId: id }),
     }),
     {
       name: 'itinerary-storage',
@@ -142,6 +152,9 @@ export const useItineraryStore = create<State>()(
         amapKey: state.amapKey,
         amapSecurityCode: state.amapSecurityCode,
         apiKey: state.apiKey,
+        confirmationStatus: state.confirmationStatus,
+        confirmedLocations: state.confirmedLocations,
+        activeHistoryId: state.activeHistoryId,
       }),
     }
   )
