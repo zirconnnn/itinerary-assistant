@@ -148,7 +148,7 @@ function App() {
               onClick={() => setInputOpen(false)}
               aria-hidden="true"
             />
-            <div className="relative z-10 max-h-[85vh] w-full max-w-lg overflow-hidden rounded-xl bg-white shadow-xl">
+            <div className="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-hidden rounded-xl bg-white shadow-xl">
               <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
                 <h2 className="text-xl font-semibold text-gray-900">输入攻略</h2>
                 <button
