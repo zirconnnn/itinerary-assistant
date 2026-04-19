@@ -5,7 +5,7 @@ interface ExportPreviewProps {
   ratio: '9:16' | '1:1'
   title: string
   dayCount: number
-  mapContainerRef: HTMLDivElement | null
+  mapContainerRef: React.RefObject<HTMLDivElement | null>
   exportRef: React.RefObject<HTMLDivElement | null>
 }
 
@@ -22,11 +22,12 @@ export function ExportPreview({
   const height = ratio === '9:16' ? 1280 : 1080
 
   useEffect(() => {
-    if (!mapContainerRef) {
+    const container = mapContainerRef.current
+    if (!container) {
       return
     }
     const timer = setTimeout(() => {
-      toPng(mapContainerRef, {
+      toPng(container, {
         pixelRatio: 1,
         cacheBust: true,
         backgroundColor: '#ffffff',
