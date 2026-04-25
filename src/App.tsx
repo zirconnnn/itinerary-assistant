@@ -245,23 +245,25 @@ function App() {
           <div className="h-1 w-10 rounded-full bg-gray-300" />
         </button>
         <div className="h-[calc(100%-3rem)] overflow-y-auto px-4">
-          <DayTimeline />
-          <div className="flex items-center justify-between border-b border-gray-100 bg-white py-3 text-base font-semibold text-gray-900">
-            <span>共 {extractedLocations?.length ?? 0} 个地点</span>
-            {hasLocations && (
-              <button
-                type="button"
-                onClick={() => {
-                  if (window.confirm('删除地点: 确定要删除全部地点吗？此操作不可撤销。')) {
-                    resetExtraction()
-                  }
-                }}
-                className="flex h-8 w-8 items-center justify-center rounded-md text-[#DC2626] hover:bg-red-50 transition-colors"
-                title="清空全部"
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
-            )}
+          <div className="sticky top-0 z-30 -mx-4 bg-white shadow-[0_4px_12px_rgba(0,0,0,0.08)] [transform:translateZ(0)]">
+            <DayTimeline />
+            <div className="flex items-center justify-between border-b border-gray-100 bg-white px-4 py-3 text-base font-semibold text-gray-900">
+              <span>共 {extractedLocations?.length ?? 0} 个地点</span>
+              {hasLocations && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (window.confirm('删除地点: 确定要删除全部地点吗？此操作不可撤销。')) {
+                      resetExtraction()
+                    }
+                  }}
+                  className="flex h-8 w-8 items-center justify-center rounded-md text-[#DC2626] hover:bg-red-50 transition-colors"
+                  title="清空全部"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              )}
+            </div>
           </div>
           {hasLocations ? (
             <LocationCardList />
