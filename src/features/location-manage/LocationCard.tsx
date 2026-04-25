@@ -66,7 +66,7 @@ export function LocationCard({
   }
 
   const rootClasses = [
-    'flex items-center gap-3 rounded-xl border border-gray-100 bg-white p-4 shadow-sm transition-shadow hover:shadow-md',
+    'flex items-center gap-2.5 rounded-xl border border-gray-100 bg-white py-2.5 px-3 shadow-sm transition-shadow hover:shadow-md',
     isDragging ? 'opacity-50' : '',
     isOverlay ? 'shadow-lg' : '',
   ]

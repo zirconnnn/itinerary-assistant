@@ -70,7 +70,7 @@ function DayDivider({ day }: { day: number }) {
   return (
     <li
       id={`day-group-${day}`}
-      className="border-t border-gray-100 pt-2 mt-2 flex items-center gap-1.5 scroll-mt-36"
+      className="border-t border-gray-100 pt-1.5 mt-1 flex items-center gap-1.5 scroll-mt-36"
     >
       <span
         className="inline-block h-1.5 w-1.5 rounded-full"
