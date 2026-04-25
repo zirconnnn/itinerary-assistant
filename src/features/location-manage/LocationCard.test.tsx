@@ -80,4 +80,57 @@ describe('LocationCard', () => {
     fireEvent.click(deleteButton)
     expect(onDelete).toHaveBeenCalled()
   })
+
+  it('renders location name and day/region info', () => {
+    render(
+      <LocationCard
+        location={{ id: '1', name: '故宫', order: 1, day: 1, region: '北京' }}
+        onSave={vi.fn()}
+        onDelete={vi.fn()}
+      />
+    )
+    expect(screen.getByText('故宫')).toBeTruthy()
+    expect(screen.getByText('第1天 · 北京')).toBeTruthy()
+  })
+
+  it('has 44px touch target on drag handle', () => {
+    render(
+      <LocationCard
+        location={baseLocation}
+        onSave={vi.fn()}
+        onDelete={vi.fn()}
+      />
+    )
+    const handleBtn = screen.getByLabelText('拖动排序')
+    expect(handleBtn.className).toContain('min-w-[44px]')
+    expect(handleBtn.className).toContain('min-h-[44px]')
+  })
+
+  it('has 44px touch target on delete button', () => {
+    render(
+      <LocationCard
+        location={baseLocation}
+        onSave={vi.fn()}
+        onDelete={vi.fn()}
+      />
+    )
+    const deleteBtn = screen.getByLabelText('删除')
+    expect(deleteBtn.className).toContain('min-w-[44px]')
+    expect(deleteBtn.className).toContain('min-h-[44px]')
+  })
+
+  it('enters edit mode when name is clicked', () => {
+    render(
+      <LocationCard
+        location={baseLocation}
+        onSave={vi.fn()}
+        onDelete={vi.fn()}
+      />
+    )
+    const nameButton = screen.getByText('大理古城')
+    fireEvent.click(nameButton)
+    const input = screen.getByDisplayValue('大理古城')
+    expect(input).toBeTruthy()
+    expect(input.tagName).toBe('INPUT')
+  })
 })

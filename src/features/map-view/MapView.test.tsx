@@ -118,6 +118,8 @@ vi.mock('../../services/map/amap-service', () => {
     cleanupMap: vi.fn(),
     batchGeocode: (...args: any[]) => mockBatchGeocode(...args),
     planDrivingRouteForDay: (...args: any[]) => mockPlanDrivingRouteForDay(...args),
+    OUTLINE_FLAG: '__ia_outline__',
+    DIRECT_FLAG: '__ia_direct__',
   }
 })
 
@@ -187,9 +189,22 @@ describe('MapView', () => {
     })
     const day2Poly = mockPolylines.find((p) => p.options.strokeColor === '#10B981')
     const day1Poly = mockPolylines.find((p) => p.options.strokeColor === '#2563EB')
-    expect(day2Poly?.options.strokeWeight).toBe(6)
+    expect(day2Poly?.options.strokeWeight).toBe(5)
     expect(day2Poly?.options.strokeOpacity).toBe(0.95)
     expect(day1Poly?.options.strokeWeight).toBe(3)
     expect(day1Poly?.options.strokeOpacity).toBe(0.25)
+  })
+
+  it('creates markers with 44px container and 28px visible circle', async () => {
+    render(<MapView />)
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 50))
+    })
+    expect(mockMarkers.length).toBe(4)
+    expect(mockMarkers[0].options.content).toContain('width:44px')
+    expect(mockMarkers[0].options.content).toContain('height:44px')
+    expect(mockMarkers[0].options.content).toContain('width:28px')
+    expect(mockMarkers[0].options.content).toContain('height:28px')
+    expect(MockAMap.Pixel).toHaveBeenCalledWith(-22, -22)
   })
 })

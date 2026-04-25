@@ -75,4 +75,26 @@ describe('DayTimeline', () => {
     fireEvent.click(screen.getByRole('button', { name: /第2天/ }))
     expect(mockSetSelectedDay).toHaveBeenCalledWith(2)
   })
+
+  it('renders day tabs with min-h-[44px]', () => {
+    renderWithStore(
+      [
+        { id: 'loc-1', name: '大理古城', order: 1, day: 1, region: '云南大理' },
+      ],
+      null
+    )
+    const dayTab = screen.getByRole('button', { name: /第1天/ })
+    expect(dayTab.className).toContain('min-h-[44px]')
+  })
+
+  it('renders 全部 tab with min-h-[44px]', () => {
+    renderWithStore(
+      [
+        { id: 'loc-1', name: '大理古城', order: 1, day: 1, region: '云南大理' },
+      ],
+      null
+    )
+    const allTab = screen.getByRole('button', { name: '全部' })
+    expect(allTab.className).toContain('min-h-[44px]')
+  })
 })
