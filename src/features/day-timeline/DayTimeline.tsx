@@ -30,7 +30,7 @@ export function DayTimeline() {
   const dayTabInactive = 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'
 
   return (
-    <div className="sticky top-0 z-10 border-b border-gray-200 bg-white px-4 py-3 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
+    <div className="sticky top-0 z-30 isolate border-b border-gray-200 bg-white px-4 py-3 shadow-[0_2px_8px_rgba(0,0,0,0.04)]">
       <div className="flex gap-2 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         <button
           type="button"
