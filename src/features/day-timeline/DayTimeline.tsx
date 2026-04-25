@@ -22,11 +22,11 @@ export function DayTimeline() {
 
   const uniqueDays = Array.from(new Set(extractedLocations.map((loc) => loc.day))).sort((a, b) => a - b)
 
-  const allTabBase = 'shrink-0 whitespace-nowrap px-3 py-1.5 text-sm font-semibold rounded-full border transition-colors'
+  const allTabBase = 'shrink-0 whitespace-nowrap px-3 py-1.5 text-sm font-semibold rounded-full border transition-colors min-h-[44px] flex items-center'
   const allTabInactive = 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'
   const allTabActive = 'bg-gray-100 border-gray-300 text-gray-900'
 
-  const dayTabBase = 'shrink-0 whitespace-nowrap px-3 py-1.5 text-sm font-semibold rounded-full border transition-colors flex items-center'
+  const dayTabBase = 'shrink-0 whitespace-nowrap px-3 py-1.5 text-sm font-semibold rounded-full border transition-colors flex items-center min-h-[44px]'
   const dayTabInactive = 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'
 
   return (

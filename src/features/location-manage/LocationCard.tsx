@@ -83,7 +83,7 @@ export function LocationCard({
       <button
         type="button"
         aria-label="拖动排序"
-        className="shrink-0 p-2 text-gray-400 hover:text-gray-600 touch-none"
+        className="shrink-0 flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center text-gray-400 hover:text-gray-600 touch-none"
         {...dragHandleProps}
         onPointerDown={(e) => {
           dragHandleProps?.onPointerDown?.(e as unknown as React.PointerEvent<HTMLElement>)
@@ -94,7 +94,7 @@ export function LocationCard({
       </button>
 
       <span
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white"
         style={{ backgroundColor: dayColor }}
       >
         {location.order}
@@ -118,7 +118,7 @@ export function LocationCard({
               setDraft(location.name)
               setIsEditing(true)
             }}
-            className="text-left text-base font-semibold text-gray-900 hover:text-[#2563EB]"
+            className="text-left text-base font-semibold text-gray-900 hover:text-[#2563EB] min-h-[44px] flex items-center"
           >
             {location.name}
           </button>
@@ -135,7 +135,7 @@ export function LocationCard({
           onDelete()
         }}
         aria-label="删除"
-        className="shrink-0 p-2 text-gray-400 hover:text-red-600"
+        className="shrink-0 flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center text-gray-400 hover:text-red-600"
       >
         <Trash2 size={18} />
       </button>
