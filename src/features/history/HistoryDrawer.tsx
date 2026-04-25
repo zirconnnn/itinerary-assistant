@@ -46,8 +46,11 @@ export function HistoryDrawer({ isOpen, onClose }: HistoryDrawerProps) {
       )}
       <div
         className={[
-          'fixed top-0 left-0 z-50 h-full w-80 bg-white shadow-xl transition-transform duration-300 ease-in-out',
-          isOpen ? 'translate-x-0' : '-translate-x-full',
+          'fixed z-50 bg-white shadow-xl transition-transform duration-300 ease-in-out',
+          'hidden md:block md:top-0 md:left-0 md:h-full md:w-80',
+          isOpen ? 'md:translate-x-0' : 'md:-translate-x-full',
+          'md:hidden bottom-0 left-0 right-0 rounded-t-2xl h-[80vh]',
+          isOpen ? 'translate-y-0' : 'translate-y-full',
         ].join(' ')}
         aria-hidden={!isOpen}
       >
