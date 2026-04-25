@@ -41,6 +41,34 @@ function App() {
       prev === 'collapsed' ? 'peek' : prev === 'peek' ? 'expanded' : 'collapsed'
     )
 
+  const handleMarkerClick = (locationId: string) => {
+    // On mobile, expand the sheet so the card is visible
+    if (window.innerWidth < 768) {
+      setSheetState('peek')
+    }
+
+    // Scroll and highlight the visible card after animation
+    const delay = window.innerWidth < 768 ? 350 : 0
+    setTimeout(() => {
+      const allCards = document.querySelectorAll(`[id="location-card-${locationId}"]`)
+      let el: HTMLElement | null = null
+      for (const card of allCards) {
+        if (card.offsetParent !== null) {
+          el = card as HTMLElement
+          break
+        }
+      }
+
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        el.classList.add('ring-2', 'ring-blue-400', 'rounded-xl')
+        setTimeout(() => {
+          el.classList.remove('ring-2', 'ring-blue-400', 'rounded-xl')
+        }, 1500)
+      }
+    }, delay)
+  }
+
   useEffect(() => {
     useItineraryStore.persist.rehydrate().then(() => setHydrated(true))
   }, [])
@@ -189,7 +217,7 @@ function App() {
 
       {/* Map — full screen on mobile, flex-1 on desktop */}
       <main className="absolute inset-0 bg-white md:static md:flex-1">
-        <MapView ref={mapContainerRef} />
+        <MapView ref={mapContainerRef} onMarkerClick={handleMarkerClick} />
         {/* Desktop floating export button — hidden on mobile */}
         <button
           type="button"
