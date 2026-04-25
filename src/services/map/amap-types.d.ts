@@ -1,5 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /* eslint-disable @typescript-eslint/no-unused-vars */
+/// <reference types="@amap/amap-jsapi-types" />
+
 declare namespace AMap {
   class Geocoder {
     constructor(opts?: { city?: string; radius?: number });
