@@ -31,9 +31,15 @@ vi.mock('./stores/itinerary-store', () => {
     activeHistoryId: null,
     amapKey: 'test-key',
     amapSecurityCode: '',
+    apiKey: 'test-api-key',
+    extractionStatus: 'idle',
+    extractionError: '',
     confirmLocations: vi.fn(),
     resetExtraction: vi.fn(),
     setFocusedLocationId: vi.fn(),
+    setExtractionError: vi.fn(),
+    setSourceText: vi.fn(),
+    extractLocations: vi.fn(),
   }
   const mockUseItineraryStore = vi.fn((selector: any) => {
     if (typeof selector === 'function') {
@@ -199,14 +205,25 @@ describe('App responsive layout', () => {
 
   it('renders save success toast at root level with fixed positioning', async () => {
     const { container } = await renderAndHydrate()
-    const allDivs = container.querySelectorAll('div')
-    let hasToast = false
-    allDivs.forEach((div) => {
-      const cls = (div as HTMLElement).className || ''
-      if (cls.includes('fixed') && cls.includes('bottom-20') && cls.includes('z-50')) {
-        hasToast = true
-      }
+    // Trigger save to show toast
+    const bar = findElementByClasses(container, ['fixed', 'bottom-0', 'md:hidden'])
+    expect(bar).toBeTruthy()
+    const saveBtn = Array.from(bar!.querySelectorAll('button')).find((b) =>
+      b.textContent?.includes('保存')
+    )
+    expect(saveBtn).toBeTruthy()
+    fireEvent.click(saveBtn!)
+
+    await waitFor(() => {
+      const allDivs = container.querySelectorAll('div')
+      let hasToast = false
+      allDivs.forEach((div) => {
+        const cls = getClassName(div)
+        if (cls.includes('fixed') && cls.includes('bottom-20') && cls.includes('z-50')) {
+          hasToast = true
+        }
+      })
+      expect(hasToast).toBe(true)
     })
-    expect(hasToast).toBe(true)
   })
 })

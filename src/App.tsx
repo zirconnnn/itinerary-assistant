@@ -27,7 +27,19 @@ function App() {
   const [exportOpen, setExportOpen] = useState(false)
   const [inputOpen, setInputOpen] = useState(false)
   const [saveSuccess, setSaveSuccess] = useState(false)
+  const [sheetState, setSheetState] = useState<'collapsed' | 'peek' | 'expanded'>('peek')
   const mapContainerRef = useRef<HTMLDivElement>(null)
+
+  const sheetHeightClass = {
+    collapsed: 'h-12',
+    peek: 'h-60',
+    expanded: 'h-[90vh]',
+  }[sheetState]
+
+  const cycleSheetState = () =>
+    setSheetState((prev) =>
+      prev === 'collapsed' ? 'peek' : prev === 'peek' ? 'expanded' : 'collapsed'
+    )
 
   useEffect(() => {
     useItineraryStore.persist.rehydrate().then(() => setHydrated(true))
@@ -51,8 +63,9 @@ function App() {
   }
 
   return (
-    <div className="flex h-screen w-full">
-      <aside className="relative flex w-[360px] shrink-0 flex-col bg-[#F9FAFB]">
+    <div className="relative h-screen w-full overflow-hidden">
+      {/* Desktop sidebar — hidden on mobile */}
+      <aside className="relative hidden w-[360px] shrink-0 flex-col bg-[#F9FAFB] md:flex">
         <div className="flex min-h-0 flex-1 flex-col">
           <DayTimeline />
           <div className="flex items-center justify-between border-b border-gray-100 bg-white p-4 text-base font-semibold text-gray-900">
@@ -88,11 +101,6 @@ function App() {
         </div>
 
         <div className="relative border-t border-gray-200 bg-white p-2 shadow-[0_-2px_8px_rgba(0,0,0,0.04)]">
-          {saveSuccess && (
-            <div className="absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded-full bg-gray-900 px-3 py-1 text-xs font-semibold text-white shadow-lg">
-              已保存
-            </div>
-          )}
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
               <button
@@ -179,17 +187,169 @@ function App() {
         )}
       </aside>
 
-      <main className="relative flex-1 bg-white">
+      {/* Map — full screen on mobile, flex-1 on desktop */}
+      <main className="absolute inset-0 bg-white md:static md:flex-1">
         <MapView ref={mapContainerRef} />
+        {/* Desktop floating export button — hidden on mobile */}
         <button
           type="button"
           onClick={() => setExportOpen(true)}
-          className="absolute right-4 top-4 z-20 flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white/80 px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm backdrop-blur-sm hover:bg-white transition-colors"
+          className="absolute right-4 top-4 z-20 hidden items-center gap-1.5 rounded-lg border border-gray-200 bg-white/80 px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm backdrop-blur-sm hover:bg-white transition-colors md:flex"
         >
           <Image className="h-4 w-4" />
           导出图片
         </button>
       </main>
+
+      {/* Mobile bottom sheet — hidden on desktop, positioned ABOVE the action bar */}
+      <div
+        className={[
+          'absolute bottom-14 left-0 right-0 z-30 block rounded-t-2xl bg-white shadow-[0_-4px_20px_rgba(0,0,0,0.1)] transition-[height] duration-300 ease-out md:hidden',
+          sheetHeightClass,
+        ].join(' ')}
+      >
+        <button
+          type="button"
+          onClick={cycleSheetState}
+          className="flex h-12 w-full items-center justify-center"
+          aria-label="展开或收起地点列表"
+        >
+          <div className="h-1 w-10 rounded-full bg-gray-300" />
+        </button>
+        <div className="h-[calc(100%-3rem)] overflow-y-auto px-4">
+          <DayTimeline />
+          <div className="flex items-center justify-between border-b border-gray-100 bg-white py-3 text-base font-semibold text-gray-900">
+            <span>共 {extractedLocations?.length ?? 0} 个地点</span>
+            {hasLocations && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (window.confirm('删除地点: 确定要删除全部地点吗？此操作不可撤销。')) {
+                    resetExtraction()
+                  }
+                }}
+                className="flex h-8 w-8 items-center justify-center rounded-md text-[#DC2626] hover:bg-red-50 transition-colors"
+                title="清空全部"
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+          {hasLocations ? (
+            <LocationCardList />
+          ) : (
+            <div className="flex h-full flex-col items-center justify-center text-center">
+              <MapPin className="h-12 w-12 text-gray-300" />
+              <h2 className="mt-4 text-xl font-semibold text-gray-900">暂无地点</h2>
+              <p className="mt-2 max-w-sm text-center text-base text-gray-500">
+                点击底部 + 号添加攻略并提取地点
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Mobile bottom action bar — hidden on desktop, fixed at bottom */}
+      <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-gray-200 bg-white px-2 py-2 md:hidden">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setInputOpen(true)}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#2563EB] text-white shadow-sm hover:bg-blue-700 transition-colors"
+              title="新建攻略"
+            >
+              <Plus className="h-5 w-5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setHistoryOpen(true)}
+              className="flex h-11 min-w-[44px] items-center justify-center rounded-lg border border-gray-200 bg-white px-2 text-gray-700 hover:bg-gray-50 transition-colors"
+            >
+              <History className="h-4 w-4" />
+              <span className="ml-1 hidden text-sm font-semibold min-[360px]:inline">历史</span>
+            </button>
+          </div>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              disabled={!isConfirmed}
+              onClick={() => {
+                if (extractedLocations) {
+                  addHistoryEntry(
+                    { sourceText, extractedLocations, selectedDay },
+                    activeHistoryId ?? undefined
+                  )
+                  setSaveSuccess(true)
+                }
+              }}
+              className={[
+                'flex h-11 min-w-[44px] items-center justify-center rounded-lg px-2 text-sm font-semibold transition-colors',
+                isConfirmed
+                  ? 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
+                  : 'bg-gray-100 text-gray-400 cursor-not-allowed',
+              ].join(' ')}
+            >
+              <Save className="h-4 w-4" />
+              <span className="ml-1 hidden text-sm font-semibold min-[360px]:inline">保存</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setExportOpen(true)}
+              className="flex h-11 min-w-[44px] items-center justify-center rounded-lg border border-gray-200 bg-white px-2 text-gray-700 hover:bg-gray-50 transition-colors"
+            >
+              <Image className="h-4 w-4" />
+              <span className="ml-1 hidden text-sm font-semibold min-[360px]:inline">导出</span>
+            </button>
+            <button
+              type="button"
+              disabled={!hasLocations}
+              onClick={confirmLocations}
+              className={[
+                'flex h-11 min-w-[44px] items-center justify-center rounded-lg px-3 text-sm font-semibold text-white transition-colors shadow-sm',
+                hasLocations ? 'bg-[#2563EB] hover:bg-blue-700' : 'bg-gray-300 cursor-not-allowed',
+              ].join(' ')}
+            >
+              <Route className="h-4 w-4" />
+              <span className="ml-1 hidden text-sm font-semibold min-[360px]:inline">生成</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* App-level save success toast — visible on both mobile and desktop */}
+      {saveSuccess && (
+        <div className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-full bg-gray-900 px-3 py-1 text-xs font-semibold text-white shadow-lg md:bottom-auto md:top-4">
+          已保存
+        </div>
+      )}
+
+      {/* Mobile text input modal — full-screen on mobile, centered on desktop */}
+      {inputOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center md:hidden">
+          <div
+            className="absolute inset-0 bg-black/40"
+            onClick={() => setInputOpen(false)}
+            aria-hidden="true"
+          />
+          <div className="relative z-10 flex h-full w-full flex-col overflow-hidden rounded-none bg-white shadow-xl md:h-auto md:rounded-xl md:w-full md:max-w-2xl">
+            <div className="flex shrink-0 items-center justify-between border-b border-gray-100 px-5 py-4">
+              <h2 className="text-xl font-semibold text-gray-900">输入攻略</h2>
+              <button
+                type="button"
+                onClick={() => setInputOpen(false)}
+                className="rounded-md p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-colors"
+                aria-label="关闭"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto">
+              <TextInputPanel onExtractSuccess={() => setInputOpen(false)} />
+            </div>
+          </div>
+        </div>
+      )}
 
       <HistoryDrawer isOpen={historyOpen} onClose={() => setHistoryOpen(false)} />
       <ExportModal isOpen={exportOpen} onClose={() => setExportOpen(false)} mapContainerRef={mapContainerRef} />
