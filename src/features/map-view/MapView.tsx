@@ -1,7 +1,7 @@
 import { forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Map as MapIcon, Loader2 } from 'lucide-react'
 import { useItineraryStore } from '../../stores/itinerary-store'
-import { initMap, cleanupMap, batchGeocode, planDrivingRouteForDay } from '../../services/map/amap-service'
+import { initMap, cleanupMap, batchGeocode, planDrivingRouteForDay, OUTLINE_FLAG, DIRECT_FLAG } from '../../services/map/amap-service'
 import { getDayColor } from '../../lib/day-colors'
 
 export const MapView = forwardRef<HTMLDivElement>((_, ref) => {
@@ -26,12 +26,17 @@ export const MapView = forwardRef<HTMLDivElement>((_, ref) => {
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle')
   const [errorMessage, setErrorMessage] = useState<string>('')
   const [mapReady, setMapReady] = useState(false)
+  const [geoErrorMsg, setGeoErrorMsg] = useState<string>('')
 
   const amapKey = useItineraryStore((state) => state.amapKey)
   const amapSecurityCode = useItineraryStore((state) => state.amapSecurityCode)
   const confirmedLocations = useItineraryStore((state) => state.confirmedLocations)
   const selectedDay = useItineraryStore((state) => state.selectedDay)
   const focusedLocationId = useItineraryStore((state) => state.focusedLocationId)
+
+  const confirmedLocationsRef = useRef(confirmedLocations)
+  confirmedLocationsRef.current = confirmedLocations
+  const geoErrorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
     const container = containerRef.current
@@ -136,12 +141,13 @@ export const MapView = forwardRef<HTMLDivElement>((_, ref) => {
             const marker = new AMap.Marker({
               position: [result.lng, result.lat],
               content:
+                '<div style="display:flex;align-items:center;justify-content:center;width:44px;height:44px">' +
                 '<div style="display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9999px;background:' +
                 dayColor +
                 ';color:#fff;font-size:14px;font-weight:600;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.25)">' +
                 loc.order +
-                '</div>',
-              offset: new AMap.Pixel(-14, -14),
+                '</div></div>',
+              offset: new AMap.Pixel(-22, -22),
               anchor: 'center',
               zIndex: 10,
             })
@@ -230,10 +236,21 @@ export const MapView = forwardRef<HTMLDivElement>((_, ref) => {
     polylinesRef.current.forEach((polyline) => {
       const day = polylineDayMap.current.get(polyline)
       const isSelected = selectedDay == null || day === selectedDay
-      polyline.setOptions({
-        strokeWeight: isSelected ? 6 : 3,
-        strokeOpacity: isSelected ? 0.95 : 0.25,
-      })
+      const isOutline =
+        (polyline as unknown as Record<string, unknown>)[OUTLINE_FLAG] === true
+      const isDirect =
+        (polyline as unknown as Record<string, unknown>)[DIRECT_FLAG] === true
+      if (isOutline) {
+        polyline.setOptions({
+          strokeWeight: isSelected ? (isDirect ? 11 : 9) : (isDirect ? 8 : 6),
+          strokeOpacity: isSelected ? 0.9 : 0.2,
+        })
+      } else {
+        polyline.setOptions({
+          strokeWeight: isSelected ? (isDirect ? 6 : 5) : (isDirect ? 4 : 3),
+          strokeOpacity: isSelected ? (isDirect ? 0.75 : 0.95) : (isDirect ? 0.25 : 0.25),
+        })
+      }
     })
 
     if (selectedDay == null) {
@@ -247,13 +264,47 @@ export const MapView = forwardRef<HTMLDivElement>((_, ref) => {
 
   useEffect(() => {
     const map = mapRef.current
-    if (!map || !focusedLocationId) return
+    const AMap = AMapRef.current
+    if (!map || !AMap || !focusedLocationId) return
+
     const marker = markerByLocationIdRef.current.get(focusedLocationId)
     if (marker) {
       const position = marker.getPosition()
       if (position) {
         map.setCenter(position)
       }
+      return
+    }
+
+    const location = confirmedLocationsRef.current?.find(
+      (l) => l.id === focusedLocationId
+    )
+    if (!location) return
+
+    let cancelled = false
+    const geocoder = new AMap.Geocoder({ city: '全国' })
+    geocoder.getLocation(
+      `${location.region}${location.name}`,
+      (status, result) => {
+        if (cancelled) return
+        if (
+          status === 'complete' &&
+          result?.geocodes != null &&
+          result.geocodes.length > 0 &&
+          result.geocodes[0].location
+        ) {
+          const pos = result.geocodes[0].location
+          map.setCenter([pos.lng, pos.lat])
+        } else {
+          setGeoErrorMsg(`「${location.name}」坐标解析失败，无法定位`)
+          if (geoErrorTimerRef.current) clearTimeout(geoErrorTimerRef.current)
+          geoErrorTimerRef.current = setTimeout(() => setGeoErrorMsg(''), 2500)
+        }
+      }
+    )
+
+    return () => {
+      cancelled = true
     }
   }, [focusedLocationId])
 
@@ -295,6 +346,12 @@ export const MapView = forwardRef<HTMLDivElement>((_, ref) => {
       {status !== 'error' && showSegmentWarning && (
         <div className="absolute right-4 top-4 z-10 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs text-blue-600">
           地点较多，路线已自动分段规划
+        </div>
+      )}
+
+      {geoErrorMsg && (
+        <div className="absolute left-1/2 top-4 z-20 -translate-x-1/2 rounded-full border border-amber-200 bg-amber-50 px-4 py-1.5 text-sm text-amber-700 shadow-sm">
+          {geoErrorMsg}
         </div>
       )}
     </div>
