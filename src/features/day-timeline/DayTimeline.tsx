@@ -1,6 +1,38 @@
 import { useItineraryStore } from '../../stores/itinerary-store'
 import { getDayColor } from '../../lib/day-colors'
 
+function scrollToDayGroup(day: number) {
+  const allEls = document.querySelectorAll<HTMLElement>(`[id="day-group-${day}"]`)
+  for (const el of allEls) {
+    let container: HTMLElement | null = el.parentElement
+    while (container) {
+      const style = window.getComputedStyle(container)
+      if (style.overflowY === 'auto' || style.overflowY === 'scroll') {
+        break
+      }
+      container = container.parentElement
+    }
+    if (!container) continue
+
+    if (el.offsetParent === null) continue
+
+    const containerRect = container.getBoundingClientRect()
+    const elRect = el.getBoundingClientRect()
+    const containerStyle = window.getComputedStyle(container)
+    const borderTop = parseFloat(containerStyle.borderTopWidth) || 0
+    const relativeTop = elRect.top - containerRect.top + container.scrollTop - borderTop
+
+    const stickyHeader = container.querySelector('.sticky') as HTMLElement | null
+    const headerHeight = stickyHeader ? stickyHeader.getBoundingClientRect().height : 0
+
+    container.scrollTo({
+      top: Math.max(0, relativeTop - headerHeight),
+      behavior: 'smooth',
+    })
+    return
+  }
+}
+
 const DAY_ACTIVE_CLASSES = [
   'bg-blue-50 border-blue-500 text-blue-700 shadow-sm',
   'bg-emerald-50 border-emerald-500 text-emerald-700 shadow-sm',
@@ -52,12 +84,7 @@ export function DayTimeline() {
               type="button"
               onClick={() => {
                 setSelectedDay(day)
-                setTimeout(() => {
-                  const el = document.getElementById(`day-group-${day}`)
-                  if (el) {
-                    el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                  }
-                }, 0)
+                setTimeout(() => scrollToDayGroup(day), 0)
               }}
               className={[
                 dayTabBase,
