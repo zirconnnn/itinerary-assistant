@@ -61,9 +61,9 @@ function App() {
 
       if (el) {
         el.scrollIntoView({ behavior: 'smooth', block: 'center' })
-        el.classList.add('ring-2', 'ring-blue-400', 'rounded-xl')
+        el.classList.add('ring-2', 'ring-blue-400')
         setTimeout(() => {
-          el.classList.remove('ring-2', 'ring-blue-400', 'rounded-xl')
+          el.classList.remove('ring-2', 'ring-blue-400')
         }, 1500)
       }
     }, delay)
