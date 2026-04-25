@@ -1,4 +1,5 @@
 import { vi } from 'vitest'
+import '@testing-library/jest-dom/vitest'
 
 // Mock @amap/amap-jsapi-loader before any test imports it
 // The real module references `window` at load time, which crashes in jsdom
