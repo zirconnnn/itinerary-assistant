@@ -34,6 +34,15 @@ export async function initMap(
     },
   })
 
+  // Hide AMap logo and copyright to prevent them from bleeding through UI layers
+  const styleId = `amap-hide-logo-${container.id || Math.random().toString(36).slice(2)}`
+  if (!document.getElementById(styleId)) {
+    const style = document.createElement('style')
+    style.id = styleId
+    style.textContent = `.amap-logo,.amap-copyright{opacity:0!important;pointer-events:none!important}`
+    document.head.appendChild(style)
+  }
+
   return { AMap, map }
 }
 
