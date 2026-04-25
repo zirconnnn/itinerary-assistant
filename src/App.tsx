@@ -63,7 +63,7 @@ function App() {
   }
 
   return (
-    <div className="relative h-screen w-full overflow-hidden">
+    <div className="relative h-screen w-full overflow-hidden md:flex">
       {/* Desktop sidebar — hidden on mobile */}
       <aside className="relative hidden w-[360px] shrink-0 flex-col bg-[#F9FAFB] md:flex">
         <div className="flex min-h-0 flex-1 flex-col">
