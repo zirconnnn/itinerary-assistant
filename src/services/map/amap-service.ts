@@ -91,23 +91,147 @@ export async function batchGeocode(
   return results
 }
 
-export function splitSegments(
-  points: Array<[number, number]>,
-  maxWaypoints = 16
-): Array<{ start: [number, number]; end: [number, number]; waypoints: Array<[number, number]> }> {
-  const segments: Array<{ start: [number, number]; end: [number, number]; waypoints: Array<[number, number]> }> = []
-  let i = 0
-  while (i < points.length - 1) {
-    const j = Math.min(i + maxWaypoints + 1, points.length - 1)
-    const slice = points.slice(i, j + 1)
-    segments.push({
-      start: slice[0],
-      end: slice[slice.length - 1],
-      waypoints: slice.slice(1, -1),
-    })
-    i = j
+export const OUTLINE_FLAG = '__ia_outline__'
+
+function extractPathFromRoute(route: {
+  steps?: Array<{ path?: unknown }> | null
+  path?: unknown
+}): Array<[number, number]> {
+  const path: Array<[number, number]> = []
+
+  function pushPoint(p: unknown) {
+    if (Array.isArray(p) && p.length >= 2) {
+      const lng = Number(p[0])
+      const lat = Number(p[1])
+      if (!Number.isNaN(lng) && !Number.isNaN(lat)) {
+        path.push([lng, lat])
+      }
+    } else if (p && typeof p === 'object' && 'lng' in p && 'lat' in p) {
+      const maybe = p as { lng: unknown; lat: unknown }
+      if (typeof maybe.lng === 'number' && typeof maybe.lat === 'number') {
+        path.push([maybe.lng, maybe.lat])
+      }
+    }
   }
-  return segments
+
+  function parsePathList(list: unknown) {
+    if (!list) return
+    if (Array.isArray(list)) {
+      for (const p of list) pushPoint(p)
+    } else if (typeof list === 'string') {
+      const coords = list.split(';')
+      for (const c of coords) {
+        const [lng, lat] = c.split(',').map(Number)
+        if (!Number.isNaN(lng) && !Number.isNaN(lat)) {
+          path.push([lng, lat])
+        }
+      }
+    }
+  }
+
+  if (route.steps && Array.isArray(route.steps)) {
+    for (const step of route.steps) {
+      if (step.path) parsePathList(step.path)
+    }
+  }
+  if (path.length === 0 && route.path) {
+    parsePathList(route.path)
+  }
+
+  return path
+}
+
+function addRoutePolylines(
+  AMap: typeof AMap,
+  map: AMap.Map,
+  path: Array<[number, number]>,
+  color: string
+): AMap.Polyline[] {
+  const outlinePolyline = new AMap.Polyline({
+    path,
+    strokeColor: '#ffffff',
+    strokeWeight: 9,
+    strokeOpacity: 0.85,
+    lineJoin: 'round',
+    lineCap: 'round',
+  })
+  const mainPolyline = new AMap.Polyline({
+    path,
+    strokeColor: color,
+    strokeWeight: 5,
+    strokeOpacity: 0.95,
+    lineJoin: 'round',
+    lineCap: 'round',
+    showDir: true,
+  })
+  ;(outlinePolyline as unknown as Record<string, unknown>)[OUTLINE_FLAG] = true
+  map.add(outlinePolyline)
+  map.add(mainPolyline)
+  return [outlinePolyline, mainPolyline]
+}
+
+async function searchSegment(
+  driving: AMap.Driving,
+  start: [number, number],
+  end: [number, number],
+  waypoints: Array<[number, number]>
+): Promise<Array<[number, number]> | null> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(null), 15000)
+    driving.search(
+      start,
+      end,
+      { waypoints },
+      (status, result) => {
+        clearTimeout(timer)
+        if (
+          status === 'complete' &&
+          result != null &&
+          result.routes != null &&
+          result.routes.length > 0
+        ) {
+          const route = result.routes[0]
+          const path = extractPathFromRoute(route)
+          resolve(path.length > 0 ? path : null)
+        } else {
+          resolve(null)
+        }
+      }
+    )
+  })
+}
+
+export const DIRECT_FLAG = '__ia_direct__'
+
+function addDirectLinePolylines(
+  AMap: typeof AMap,
+  map: AMap.Map,
+  start: [number, number],
+  end: [number, number],
+  color: string
+): AMap.Polyline[] {
+  const path = [start, end]
+  const outline = new AMap.Polyline({
+    path,
+    strokeColor: '#ffffff',
+    strokeWeight: 11,
+    strokeOpacity: 0.9,
+    lineJoin: 'round',
+    lineCap: 'round',
+  })
+  const main = new AMap.Polyline({
+    path,
+    strokeColor: color,
+    strokeWeight: 6,
+    strokeOpacity: 0.75,
+    lineJoin: 'round',
+    lineCap: 'round',
+  })
+  ;(outline as unknown as Record<string, unknown>)[OUTLINE_FLAG] = true
+  ;(main as unknown as Record<string, unknown>)[DIRECT_FLAG] = true
+  map.add(outline)
+  map.add(main)
+  return [outline, main]
 }
 
 export async function planDrivingRouteForDay(
@@ -120,7 +244,6 @@ export async function planDrivingRouteForDay(
     return []
   }
 
-  const segments = splitSegments(points, 16)
   const driving = new AMap.Driving({
     hideMarkers: true,
     autoFitView: false,
@@ -129,80 +252,16 @@ export async function planDrivingRouteForDay(
 
   const polylines: AMap.Polyline[] = []
 
-  for (const seg of segments) {
-    await new Promise<void>((resolve) => {
-      const timer = setTimeout(() => resolve(), 15000)
-      driving.search(
-        seg.start,
-        seg.end,
-        { waypoints: seg.waypoints },
-        (status, result) => {
-          clearTimeout(timer)
-          if (
-            status === 'complete' &&
-            result != null &&
-            result.routes != null &&
-            result.routes.length > 0
-          ) {
-            const route = result.routes[0]
-            const path: Array<[number, number]> = []
-
-            function pushPoint(p: unknown) {
-              if (Array.isArray(p) && p.length >= 2) {
-                const lng = Number(p[0])
-                const lat = Number(p[1])
-                if (!Number.isNaN(lng) && !Number.isNaN(lat)) {
-                  path.push([lng, lat])
-                }
-              } else if (p && typeof p === 'object' && 'lng' in p && 'lat' in p) {
-                const maybe = p as { lng: unknown; lat: unknown }
-                if (typeof maybe.lng === 'number' && typeof maybe.lat === 'number') {
-                  path.push([maybe.lng, maybe.lat])
-                }
-              }
-            }
-
-            function parsePathList(list: unknown) {
-              if (!list) return
-              if (Array.isArray(list)) {
-                for (const p of list) pushPoint(p)
-              } else if (typeof list === 'string') {
-                const coords = list.split(';')
-                for (const c of coords) {
-                  const [lng, lat] = c.split(',').map(Number)
-                  if (!Number.isNaN(lng) && !Number.isNaN(lat)) {
-                    path.push([lng, lat])
-                  }
-                }
-              }
-            }
-
-            if (route.steps && Array.isArray(route.steps)) {
-              for (const step of route.steps) {
-                if (step.path) parsePathList(step.path)
-              }
-            }
-            if (path.length === 0 && route.path) {
-              parsePathList(route.path)
-            }
-
-            if (path.length > 0) {
-              const polyline = new AMap.Polyline({
-                path,
-                strokeColor: color,
-                strokeWeight: 5,
-                strokeOpacity: 0.9,
-                lineJoin: 'round',
-                lineCap: 'round',
-              })
-              map.add(polyline)
-              polylines.push(polyline)
-            }
-          }
-          resolve()
-        }
-      )
-    })
+  for (let i = 0; i < points.length - 1; i++) {
+    const path = await searchSegment(driving, points[i], points[i + 1], [])
+    if (path && path.length > 0) {
+      polylines.push(...addRoutePolylines(AMap, map, path, color))
+    } else {
+      polylines.push(...addDirectLinePolylines(AMap, map, points[i], points[i + 1], color))
+    }
+    if (i < points.length - 2) {
+      await new Promise((r) => setTimeout(r, 150))
+    }
   }
 
   return polylines

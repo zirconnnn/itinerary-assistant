@@ -110,13 +110,21 @@ describe('planDrivingRouteForDay', () => {
 
     const polylines = await planDrivingRouteForDay(MockAMap, mockMap, points, '#10B981')
 
-    expect(polylines).toHaveLength(1)
+    expect(polylines).toHaveLength(2)
+    expect(MockAMap.Polyline).toHaveBeenCalledWith(
+      expect.objectContaining({
+        path: expect.any(Array),
+        strokeColor: '#ffffff',
+        strokeWeight: 9,
+        strokeOpacity: 0.85,
+      })
+    )
     expect(MockAMap.Polyline).toHaveBeenCalledWith(
       expect.objectContaining({
         path: expect.any(Array),
         strokeColor: '#10B981',
         strokeWeight: 5,
-        strokeOpacity: 0.9,
+        strokeOpacity: 0.95,
       })
     )
   })

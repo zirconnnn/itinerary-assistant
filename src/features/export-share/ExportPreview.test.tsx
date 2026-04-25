@@ -15,7 +15,7 @@ describe('ExportPreview', () => {
         ratio="9:16"
         title="Test"
         dayCount={3}
-        mapContainerRef={null}
+        mapContainerRef={{ current: null }}
       />
     )
     const el = container.firstChild as HTMLElement
@@ -29,7 +29,7 @@ describe('ExportPreview', () => {
         ratio="1:1"
         title="Test"
         dayCount={3}
-        mapContainerRef={null}
+        mapContainerRef={{ current: null }}
       />
     )
     const el = container.firstChild as HTMLElement
@@ -43,7 +43,7 @@ describe('ExportPreview', () => {
         ratio="9:16"
         title="Beijing Trip"
         dayCount={5}
-        mapContainerRef={null}
+        mapContainerRef={{ current: null }}
       />
     )
     expect(getByText('Beijing Trip')).toBeInTheDocument()
