@@ -145,7 +145,7 @@ export function LocationCardList() {
       onDragEnd={handleDragEnd}
     >
       <SortableContext items={items} strategy={verticalListSortingStrategy}>
-        <ul className="flex flex-col gap-3 py-4 mt-2">
+        <ul className="flex flex-col gap-3 py-3">
           {groups.map((group) => (
             <div key={`group-${group.day}`} className="contents">
               <DayDivider day={group.day} />
