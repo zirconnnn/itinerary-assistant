@@ -79,26 +79,28 @@ export function TextInputPanel({ onExtractSuccess }: TextInputPanelProps) {
         </button>
       </div>
 
-      <div className="flex flex-col gap-3">
-        <label className="text-sm font-semibold text-gray-700">选择模型提供商</label>
-        <ProviderSelector value={selectedProvider} onChange={setSelectedProvider} />
+      <div className="flex flex-col gap-3 rounded-xl bg-gray-50 p-4">
+        <h3 className="text-sm font-bold text-gray-900">大模型配置</h3>
+        <div className="flex flex-col gap-3">
+          <label className="text-sm font-semibold text-gray-700">选择模型提供商</label>
+          <ProviderSelector value={selectedProvider} onChange={setSelectedProvider} />
+        </div>
+        <div className="flex flex-col gap-3">
+          <label className="text-sm font-semibold text-gray-700">API Key</label>
+          <ApiKeyInput provider={selectedProvider} value={apiKey} onChange={setApiKey} />
+        </div>
       </div>
 
-      <div className="flex flex-col gap-3">
-        <label className="text-sm font-semibold text-gray-700">API Key</label>
-        <ApiKeyInput provider={selectedProvider} value={apiKey} onChange={setApiKey} />
-      </div>
-
-      <div className="border-t border-gray-200 pt-3" />
-
-      <div className="flex flex-col gap-3">
-        <label className="text-sm font-semibold text-gray-700">高德地图 Key</label>
-        <ApiKeyInput value={amapKey} onChange={setAmapKey} placeholder="输入你的高德地图 Key" />
-      </div>
-
-      <div className="flex flex-col gap-3">
-        <label className="text-sm font-semibold text-gray-700">高德安全密钥</label>
-        <ApiKeyInput value={amapSecurityCode} onChange={setAmapSecurityCode} placeholder="如启用了安全密钥，请在此输入（可选）" />
+      <div className="flex flex-col gap-3 rounded-xl bg-gray-50 p-4">
+        <h3 className="text-sm font-bold text-gray-900">高德地图配置</h3>
+        <div className="flex flex-col gap-3">
+          <label className="text-sm font-semibold text-gray-700">高德地图 Key</label>
+          <ApiKeyInput value={amapKey} onChange={setAmapKey} placeholder="输入你的高德地图 Key" />
+        </div>
+        <div className="flex flex-col gap-3">
+          <label className="text-sm font-semibold text-gray-700">高德安全密钥</label>
+          <ApiKeyInput value={amapSecurityCode} onChange={setAmapSecurityCode} placeholder="如启用了安全密钥，请在此输入（可选）" />
+        </div>
       </div>
 
       <div className="sticky bottom-0 -mx-4 mt-2 border-t border-gray-100 bg-white px-4 py-3">
