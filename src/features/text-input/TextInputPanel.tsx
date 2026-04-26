@@ -79,7 +79,7 @@ export function TextInputPanel({ onExtractSuccess }: TextInputPanelProps) {
         </button>
       </div>
 
-      <div className="flex flex-col gap-3 rounded-xl bg-gray-50 p-4">
+      <div className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-gray-50 p-4">
         <h3 className="text-sm font-bold text-gray-900">大模型配置</h3>
         <div className="flex flex-col gap-3">
           <label className="text-sm font-semibold text-gray-700">选择模型提供商</label>
@@ -91,7 +91,7 @@ export function TextInputPanel({ onExtractSuccess }: TextInputPanelProps) {
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 rounded-xl bg-gray-50 p-4">
+      <div className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-gray-50 p-4">
         <h3 className="text-sm font-bold text-gray-900">高德地图配置</h3>
         <div className="flex flex-col gap-3">
           <label className="text-sm font-semibold text-gray-700">高德地图 Key</label>
