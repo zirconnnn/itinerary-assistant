@@ -354,7 +354,7 @@ function App() {
 
       {/* App-level save success toast — visible on both mobile and desktop */}
       {saveSuccess && (
-        <div className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-full bg-gray-900 px-3 py-1 text-xs font-semibold text-white shadow-lg md:bottom-8">
+        <div className="fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-full bg-gray-900 px-3 py-1 text-xs font-semibold text-white shadow-lg md:left-[180px] md:bottom-20">
           已保存
         </div>
       )}
