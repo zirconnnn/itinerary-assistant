@@ -109,7 +109,7 @@ export function LocationCard({
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={handleKeyDown}
             onBlur={handleSave}
-            className="w-full rounded-md border border-gray-300 bg-gray-100 px-2 py-1 text-base font-semibold text-gray-900 focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB]"
+            className="w-full rounded-md border border-gray-300 bg-gray-100 px-2 py-1 text-base font-semibold text-gray-900 focus:border-[#2563EB] focus:outline-none focus:ring-1 focus:ring-[#2563EB] min-h-[44px]"
           />
         ) : (
           <button
