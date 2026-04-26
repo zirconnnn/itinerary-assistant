@@ -82,8 +82,9 @@ export function DayTimeline() {
             <button
               key={day}
               type="button"
-              onClick={() => {
+              onClick={(e) => {
                 setSelectedDay(day)
+                e.currentTarget.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })
                 setTimeout(() => scrollToDayGroup(day), 0)
               }}
               className={[

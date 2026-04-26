@@ -6,9 +6,10 @@ import { getDayColor } from '../../lib/day-colors'
 
 export interface MapViewProps {
   onMarkerClick?: (locationId: string) => void
+  onStatusChange?: (status: 'idle' | 'loading' | 'error') => void
 }
 
-export const MapView = forwardRef<HTMLDivElement, MapViewProps>(({ onMarkerClick }, ref) => {
+export const MapView = forwardRef<HTMLDivElement, MapViewProps>(({ onMarkerClick, onStatusChange }, ref) => {
   const containerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -258,6 +259,10 @@ export const MapView = forwardRef<HTMLDivElement, MapViewProps>(({ onMarkerClick
       map.setFitView([...selectedMarkers, ...selectedPolylines], false, [60, 60, 60, 60], 18)
     }
   }, [selectedDay])
+
+  useEffect(() => {
+    onStatusChange?.(status)
+  }, [status, onStatusChange])
 
   useEffect(() => {
     const map = mapRef.current

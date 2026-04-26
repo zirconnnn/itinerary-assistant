@@ -13,6 +13,7 @@ function App() {
   const {
     sourceText,
     extractedLocations,
+    confirmedLocations,
     confirmationStatus,
     confirmLocations,
     resetExtraction,
@@ -28,6 +29,7 @@ function App() {
   const [inputOpen, setInputOpen] = useState(false)
   const [saveSuccess, setSaveSuccess] = useState(false)
   const [sheetState, setSheetState] = useState<'collapsed' | 'peek' | 'expanded'>('peek')
+  const [mapStatus, setMapStatus] = useState<'idle' | 'loading' | 'error'>('idle')
   const mapContainerRef = useRef<HTMLDivElement>(null)
 
   const sheetHeightClass = {
@@ -217,12 +219,15 @@ function App() {
 
       {/* Map — full screen on mobile, flex-1 on desktop */}
       <main className="absolute inset-0 bg-white md:static md:flex-1">
-        <MapView ref={mapContainerRef} onMarkerClick={handleMarkerClick} />
+        <MapView ref={mapContainerRef} onMarkerClick={handleMarkerClick} onStatusChange={setMapStatus} />
         {/* Desktop floating export button — hidden on mobile */}
         <button
           type="button"
           onClick={() => setExportOpen(true)}
-          className="absolute right-4 top-4 z-20 hidden items-center gap-1.5 rounded-lg border border-gray-200 bg-white/80 px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm backdrop-blur-sm hover:bg-white transition-colors md:flex"
+          className={[
+            'absolute right-4 z-20 hidden items-center gap-1.5 rounded-lg border border-gray-200 bg-white/80 px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm backdrop-blur-sm hover:bg-white transition-colors md:flex',
+            mapStatus !== 'error' && (confirmedLocations?.length ?? 0) > 18 ? 'top-14' : 'top-4',
+          ].join(' ')}
         >
           <Image className="h-4 w-4" />
           导出图片
