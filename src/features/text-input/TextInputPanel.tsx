@@ -89,6 +89,8 @@ export function TextInputPanel({ onExtractSuccess }: TextInputPanelProps) {
         <ApiKeyInput provider={selectedProvider} value={apiKey} onChange={setApiKey} />
       </div>
 
+      <div className="border-t border-gray-200 pt-3" />
+
       <div className="flex flex-col gap-3">
         <label className="text-sm font-semibold text-gray-700">高德地图 Key</label>
         <ApiKeyInput value={amapKey} onChange={setAmapKey} placeholder="输入你的高德地图 Key" />
