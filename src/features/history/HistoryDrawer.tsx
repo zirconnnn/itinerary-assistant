@@ -10,6 +10,7 @@ interface HistoryDrawerProps {
 
 export function HistoryDrawer({ isOpen, onClose }: HistoryDrawerProps) {
   const history = useHistoryStore((state) => state.history)
+  const sortedHistory = [...history].sort((a, b) => b.createdAt - a.createdAt)
   const renameHistoryEntry = useHistoryStore((state) => state.renameHistoryEntry)
   const deleteHistoryEntry = useHistoryStore((state) => state.deleteHistoryEntry)
   const clearHistory = useHistoryStore((state) => state.clearHistory)
@@ -72,7 +73,7 @@ export function HistoryDrawer({ isOpen, onClose }: HistoryDrawerProps) {
           </div>
 
           <div className="flex-1 overflow-y-auto p-4">
-            {history.length === 0 ? (
+            {sortedHistory.length === 0 ? (
               <div className="flex h-full flex-col items-center justify-center text-center px-4">
                 <History className="h-12 w-12 text-gray-300" />
                 <h3 className="mt-4 text-lg font-semibold text-gray-900">暂无历史记录</h3>
@@ -82,7 +83,7 @@ export function HistoryDrawer({ isOpen, onClose }: HistoryDrawerProps) {
               </div>
             ) : (
               <div className="flex flex-col gap-3">
-                {history.map((entry) => (
+                {sortedHistory.map((entry) => (
                   <HistoryItem
                     key={entry.id}
                     entry={entry}
@@ -99,7 +100,7 @@ export function HistoryDrawer({ isOpen, onClose }: HistoryDrawerProps) {
             )}
           </div>
 
-          {history.length > 0 && (
+          {sortedHistory.length > 0 && (
             <div className="border-t border-gray-200 bg-white p-4">
               <button
                 type="button"

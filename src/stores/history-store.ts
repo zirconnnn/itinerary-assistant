@@ -30,16 +30,21 @@ export const useHistoryStore = create<HistoryState>()(
       history: [],
 
       addHistoryEntry: (payload, replaceId) => {
-        const id = replaceId || crypto.randomUUID()
-        const firstLine = payload.sourceText.split('\n')[0].trim()
-        const title = firstLine.slice(0, 15) + (firstLine.length > 15 ? '…' : '')
-        const entry: HistoryEntry = {
-          ...payload,
-          id,
-          title,
-          createdAt: Date.now(),
-        }
         set((state) => {
+          const existing = replaceId
+            ? state.history.find((h) => h.id === replaceId)
+            : undefined
+          const id = replaceId || crypto.randomUUID()
+          const firstLine = payload.sourceText.split('\n')[0].trim()
+          const defaultTitle =
+            firstLine.slice(0, 15) + (firstLine.length > 15 ? '…' : '')
+          const title = existing?.title ?? defaultTitle
+          const entry: HistoryEntry = {
+            ...payload,
+            id,
+            title,
+            createdAt: Date.now(),
+          }
           let next: HistoryEntry[]
           if (replaceId && state.history.some((h) => h.id === replaceId)) {
             next = state.history.map((h) => (h.id === replaceId ? entry : h))
