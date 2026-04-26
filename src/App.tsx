@@ -237,9 +237,10 @@ function App() {
       {/* Mobile bottom sheet — hidden on desktop, positioned ABOVE the action bar */}
       <div
         className={[
-          'absolute bottom-14 left-0 right-0 z-30 block rounded-t-2xl bg-white shadow-[0_-4px_20px_rgba(0,0,0,0.1)] transition-[height] duration-300 ease-out md:hidden',
+          'absolute left-0 right-0 z-30 block rounded-t-2xl bg-white shadow-[0_-4px_20px_rgba(0,0,0,0.1)] transition-[height] duration-300 ease-out md:hidden',
           sheetHeightClass,
         ].join(' ')}
+        style={{ bottom: 'calc(3.5rem + env(safe-area-inset-bottom))' }}
       >
         <button
           type="button"
@@ -285,7 +286,7 @@ function App() {
       </div>
 
       {/* Mobile bottom action bar — hidden on desktop, fixed at bottom */}
-      <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-gray-200 bg-white px-2 py-2 md:hidden">
+      <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-gray-200 bg-white px-2 py-2 pb-[env(safe-area-inset-bottom)] md:hidden">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1">
             <button
