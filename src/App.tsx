@@ -35,7 +35,7 @@ function App() {
   const sheetHeightClass = {
     collapsed: 'h-12',
     peek: 'h-60',
-    expanded: 'h-[90vh]',
+    expanded: 'h-[80dvh]',
   }[sheetState]
 
   const cycleSheetState = () =>
@@ -55,7 +55,7 @@ function App() {
       const allCards = document.querySelectorAll(`[id="location-card-${locationId}"]`)
       let el: HTMLElement | null = null
       for (const card of allCards) {
-        if (card.offsetParent !== null) {
+        if ((card as HTMLElement).offsetParent !== null) {
           el = card as HTMLElement
           break
         }
@@ -72,7 +72,7 @@ function App() {
   }
 
   useEffect(() => {
-    useItineraryStore.persist.rehydrate().then(() => setHydrated(true))
+    Promise.resolve(useItineraryStore.persist.rehydrate()).then(() => setHydrated(true))
   }, [])
 
   useEffect(() => {
@@ -83,7 +83,7 @@ function App() {
 
   if (!hydrated) {
     return (
-      <div className="flex h-screen w-full items-center justify-center">
+      <div className="flex h-dvh w-full items-center justify-center">
         <div className="text-center">
           <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-gray-200 border-t-[#2563EB]" />
           <p className="mt-3 text-base font-semibold text-gray-700">正在加载...</p>
@@ -93,7 +93,7 @@ function App() {
   }
 
   return (
-    <div className="relative h-screen w-full overflow-hidden md:flex">
+    <div className="relative h-dvh w-full overflow-hidden md:flex">
       {/* Desktop sidebar — hidden on mobile */}
       <aside className="relative hidden w-[360px] shrink-0 flex-col bg-[#F9FAFB] md:flex">
         <div className="flex min-h-0 flex-1 flex-col">
@@ -115,7 +115,7 @@ function App() {
               </button>
             )}
           </div>
-          <div className="flex-1 overflow-y-auto px-6">
+          <div className="flex-1 overflow-y-auto px-6 [-webkit-overflow-scrolling:touch]">
             {hasLocations ? (
               <LocationCardList />
             ) : (
@@ -249,7 +249,7 @@ function App() {
         >
           <div className="h-1 w-10 rounded-full bg-gray-300" />
         </button>
-        <div className="h-[calc(100%-3rem)] overflow-y-auto px-4">
+        <div className="h-[calc(100%-3rem)] overflow-y-auto px-4 [-webkit-overflow-scrolling:touch]">
           <div className="sticky top-0 z-30 -mx-4 bg-white shadow-[0_4px_12px_rgba(0,0,0,0.08)] [transform:translateZ(0)]">
             <DayTimeline />
             <div className="flex items-center justify-between border-b border-gray-100 bg-white px-4 py-3 text-base font-semibold text-gray-900">
@@ -302,7 +302,7 @@ function App() {
               className="flex h-11 min-w-[44px] items-center justify-center rounded-lg border border-gray-200 bg-white px-2 text-gray-700 hover:bg-gray-50 transition-colors"
             >
               <History className="h-4 w-4" />
-              <span className="ml-1 hidden text-sm font-semibold min-[360px]:inline">历史</span>
+              <span className="ml-1 hidden text-sm font-semibold min-[320px]:inline">历史</span>
             </button>
           </div>
           <div className="flex items-center gap-1">
@@ -326,7 +326,7 @@ function App() {
               ].join(' ')}
             >
               <Save className="h-4 w-4" />
-              <span className="ml-1 hidden text-sm font-semibold min-[360px]:inline">保存</span>
+              <span className="ml-1 hidden text-sm font-semibold min-[320px]:inline">保存</span>
             </button>
             <button
               type="button"
@@ -334,7 +334,7 @@ function App() {
               className="flex h-11 min-w-[44px] items-center justify-center rounded-lg border border-gray-200 bg-white px-2 text-gray-700 hover:bg-gray-50 transition-colors"
             >
               <Image className="h-4 w-4" />
-              <span className="ml-1 hidden text-sm font-semibold min-[360px]:inline">导出</span>
+              <span className="ml-1 hidden text-sm font-semibold min-[320px]:inline">导出</span>
             </button>
             <button
               type="button"
@@ -346,7 +346,7 @@ function App() {
               ].join(' ')}
             >
               <Route className="h-4 w-4" />
-              <span className="ml-1 hidden text-sm font-semibold min-[360px]:inline">生成</span>
+              <span className="ml-1 hidden text-sm font-semibold min-[320px]:inline">生成</span>
             </button>
           </div>
         </div>

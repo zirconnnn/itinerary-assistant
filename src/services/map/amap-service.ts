@@ -9,11 +9,13 @@ interface WindowWithSecurity extends Window {
   _AMapSecurityConfig?: AMapSecurityConfig
 }
 
+export type AMapNamespace = typeof AMap
+
 export async function initMap(
   container: HTMLDivElement,
   key: string,
   securityCode?: string
-): Promise<{ AMap: typeof AMap; map: AMap.Map }> {
+): Promise<{ AMap: AMapNamespace; map: AMap.Map }> {
   if (securityCode) {
     ;(window as WindowWithSecurity)._AMapSecurityConfig = {
       securityJsCode: securityCode,
@@ -46,16 +48,16 @@ export async function initMap(
   return { AMap, map }
 }
 
-export function cleanupMap(map: AMap.Map | null): void {
+export function cleanupMap(map: AMap.Map | null, _container?: HTMLDivElement | null): void {
   if (map) {
     map.clearMap()
-    map.clearEvents()
+    ;(map as unknown as { clearEvents?: (eventName?: string) => void }).clearEvents?.()
     map.destroy()
   }
 }
 
 export async function batchGeocode(
-  AMap: typeof AMap,
+  AMap: AMapNamespace,
   locations: ExtractedLocation[]
 ): Promise<Array<{ id: string; lng: number; lat: number } | null>> {
   const geocoder = new AMap.Geocoder({ city: '全国' })
@@ -151,21 +153,19 @@ function extractPathFromRoute(route: {
 }
 
 function addRoutePolylines(
-  AMap: typeof AMap,
+  AMap: AMapNamespace,
   map: AMap.Map,
   path: Array<[number, number]>,
   color: string
 ): AMap.Polyline[] {
-  const outlinePolyline = new AMap.Polyline({
-    path,
+  const outlinePolyline = new AMap.Polyline(path, {
     strokeColor: '#ffffff',
     strokeWeight: 9,
     strokeOpacity: 0.85,
     lineJoin: 'round',
     lineCap: 'round',
   })
-  const mainPolyline = new AMap.Polyline({
-    path,
+  const mainPolyline = new AMap.Polyline(path, {
     strokeColor: color,
     strokeWeight: 5,
     strokeOpacity: 0.95,
@@ -174,8 +174,8 @@ function addRoutePolylines(
     showDir: true,
   })
   ;(outlinePolyline as unknown as Record<string, unknown>)[OUTLINE_FLAG] = true
-  map.add(outlinePolyline)
-  map.add(mainPolyline)
+  map.add(outlinePolyline as any)
+  map.add(mainPolyline as any)
   return [outlinePolyline, mainPolyline]
 }
 
@@ -213,23 +213,21 @@ async function searchSegment(
 export const DIRECT_FLAG = '__ia_direct__'
 
 function addDirectLinePolylines(
-  AMap: typeof AMap,
+  AMap: AMapNamespace,
   map: AMap.Map,
   start: [number, number],
   end: [number, number],
   color: string
 ): AMap.Polyline[] {
   const path = [start, end]
-  const outline = new AMap.Polyline({
-    path,
+  const outline = new AMap.Polyline(path, {
     strokeColor: '#ffffff',
     strokeWeight: 11,
     strokeOpacity: 0.9,
     lineJoin: 'round',
     lineCap: 'round',
   })
-  const main = new AMap.Polyline({
-    path,
+  const main = new AMap.Polyline(path, {
     strokeColor: color,
     strokeWeight: 6,
     strokeOpacity: 0.75,
@@ -238,13 +236,13 @@ function addDirectLinePolylines(
   })
   ;(outline as unknown as Record<string, unknown>)[OUTLINE_FLAG] = true
   ;(main as unknown as Record<string, unknown>)[DIRECT_FLAG] = true
-  map.add(outline)
-  map.add(main)
+  map.add(outline as any)
+  map.add(main as any)
   return [outline, main]
 }
 
 export async function planDrivingRouteForDay(
-  AMap: typeof AMap,
+  AMap: AMapNamespace,
   map: AMap.Map,
   points: Array<[number, number]>,
   color: string
@@ -276,10 +274,4 @@ export async function planDrivingRouteForDay(
   return polylines
 }
 
-export async function planDrivingRoute(
-  AMap: typeof AMap,
-  map: AMap.Map,
-  points: Array<[number, number]>
-): Promise<AMap.Polyline[]> {
-  return planDrivingRouteForDay(AMap, map, points, '#2563EB')
-}
+// planDrivingRoute was an orphaned export removed in v1.0 gap closure

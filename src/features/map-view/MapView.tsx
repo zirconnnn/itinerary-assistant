@@ -94,7 +94,7 @@ export const MapView = forwardRef<HTMLDivElement, MapViewProps>(({ onMarkerClick
     if (!map || !AMap) return
 
     if (!confirmedLocations || confirmedLocations.length === 0) {
-      map.remove([...markersRef.current, ...polylinesRef.current])
+      map.remove([...markersRef.current, ...polylinesRef.current] as any)
       markersRef.current = []
       polylinesRef.current = []
       markerDayMap.current.clear()
@@ -114,7 +114,7 @@ export const MapView = forwardRef<HTMLDivElement, MapViewProps>(({ onMarkerClick
       setStatus('loading')
       setErrorMessage('')
 
-      map.remove([...markersRef.current, ...polylinesRef.current])
+      map.remove([...markersRef.current, ...polylinesRef.current] as any)
       markersRef.current = []
       polylinesRef.current = []
       markerDayMap.current.clear()
@@ -175,7 +175,7 @@ export const MapView = forwardRef<HTMLDivElement, MapViewProps>(({ onMarkerClick
           }
         }
 
-        map.add(allMarkers)
+        map.add(allMarkers as any)
         markersRef.current = allMarkers
         polylinesRef.current = allPolylines
 
@@ -196,7 +196,7 @@ export const MapView = forwardRef<HTMLDivElement, MapViewProps>(({ onMarkerClick
           return
         }
 
-        map.setFitView([...allMarkers, ...allPolylines], false, [60, 60, 60, 60], 18)
+        map.setFitView([...allMarkers, ...allPolylines] as any, false, [60, 60, 60, 60], 18)
         if (!cancelled) {
           setStatus('idle')
         }
@@ -252,11 +252,11 @@ export const MapView = forwardRef<HTMLDivElement, MapViewProps>(({ onMarkerClick
     })
 
     if (selectedDay == null) {
-      map.setFitView([...markersRef.current, ...polylinesRef.current], false, [60, 60, 60, 60], 18)
+      map.setFitView([...markersRef.current, ...polylinesRef.current] as any, false, [60, 60, 60, 60], 18)
     } else {
       const selectedMarkers = markersRef.current.filter((m) => markerDayMap.current.get(m) === selectedDay)
       const selectedPolylines = polylinesRef.current.filter((p) => polylineDayMap.current.get(p) === selectedDay)
-      map.setFitView([...selectedMarkers, ...selectedPolylines], false, [60, 60, 60, 60], 18)
+      map.setFitView([...selectedMarkers, ...selectedPolylines] as any, false, [60, 60, 60, 60], 18)
     }
   }, [selectedDay])
 
@@ -284,10 +284,10 @@ export const MapView = forwardRef<HTMLDivElement, MapViewProps>(({ onMarkerClick
     if (!location) return
 
     let cancelled = false
-    const geocoder = new AMap.Geocoder({ city: '全国' })
+    const geocoder = new (AMap as unknown as { Geocoder: new (opts: { city: string }) => AMap.Geocoder }).Geocoder({ city: '全国' })
     geocoder.getLocation(
       `${location.region}${location.name}`,
-      (status, result) => {
+      (status: string, result: any) => {
         if (cancelled) return
         if (
           status === 'complete' &&

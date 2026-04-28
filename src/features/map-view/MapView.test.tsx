@@ -37,11 +37,11 @@ const mockMap = {
 }
 
 function createMockMarker(options: any) {
-  const m = {
+  const m: Record<string, unknown> = {
     __type: 'marker',
     options,
-    setOpacity: vi.fn(function (v: number) { this.opacity = v }),
-    setzIndex: vi.fn(function (v: number) { this.zIndex = v }),
+    setOpacity: vi.fn((v: number) => { m.opacity = v }),
+    setzIndex: vi.fn((v: number) => { m.zIndex = v }),
     on: vi.fn(),
     opacity: 1,
     zIndex: 10,
@@ -50,11 +50,11 @@ function createMockMarker(options: any) {
 }
 
 function createMockPolyline(path: any, options: any) {
-  const p = {
+  const p: Record<string, unknown> & { options: Record<string, unknown> } = {
     __type: 'polyline',
     path,
-    options,
-    setOptions: vi.fn(function (opts: any) { Object.assign(this.options, opts) }),
+    options: options as Record<string, unknown>,
+    setOptions: vi.fn((opts: any) => { Object.assign(p.options, opts) }),
   }
   return p
 }
@@ -98,7 +98,7 @@ vi.mock('../../services/map/amap-service', () => {
     ])
   )
   const mockPlanDrivingRouteForDay = vi.fn((_AMap: any, map: any, _points: any, color: string) => {
-    const polyline = {
+    const pl: Record<string, unknown> & { options: Record<string, unknown> } = {
       __type: 'polyline',
       path: _points,
       options: {
@@ -107,17 +107,17 @@ vi.mock('../../services/map/amap-service', () => {
         strokeOpacity: 0.9,
         lineJoin: 'round',
         lineCap: 'round',
-      },
-      setOptions: vi.fn(function (opts: any) { Object.assign(this.options, opts) }),
+      } as Record<string, unknown>,
+      setOptions: vi.fn((opts: any) => { Object.assign(pl.options, opts) }),
     }
-    map.add(polyline)
-    return Promise.resolve([polyline])
+    map.add(pl)
+    return Promise.resolve([pl])
   })
   return {
     initMap: vi.fn(() => Promise.resolve({ AMap: MockAMap, map: mockMap })),
     cleanupMap: vi.fn(),
-    batchGeocode: (...args: any[]) => mockBatchGeocode(...args),
-    planDrivingRouteForDay: (...args: any[]) => mockPlanDrivingRouteForDay(...args),
+    batchGeocode: mockBatchGeocode,
+    planDrivingRouteForDay: mockPlanDrivingRouteForDay,
     OUTLINE_FLAG: '__ia_outline__',
     DIRECT_FLAG: '__ia_direct__',
   }

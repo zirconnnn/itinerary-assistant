@@ -19,14 +19,14 @@ describe('ExportModal', () => {
   })
 
   it('renders modal when open', () => {
-    render(<ExportModal isOpen={true} onClose={vi.fn()} mapContainerRef={null} />)
+    render(<ExportModal isOpen={true} onClose={vi.fn()} mapContainerRef={{ current: null }} />)
     expect(screen.getByText('导出分享图片')).toBeInTheDocument()
     expect(screen.getByText('9:16 竖版')).toBeInTheDocument()
     expect(screen.getByText('1:1 方图')).toBeInTheDocument()
   })
 
   it('switches ratio when buttons clicked', () => {
-    render(<ExportModal isOpen={true} onClose={vi.fn()} mapContainerRef={null} />)
+    render(<ExportModal isOpen={true} onClose={vi.fn()} mapContainerRef={{ current: null }} />)
     const squareBtn = screen.getByText('1:1 方图')
     fireEvent.click(squareBtn)
     expect(squareBtn).toHaveClass('ring-1')
@@ -34,7 +34,7 @@ describe('ExportModal', () => {
 
   it('calls onClose when close button clicked', () => {
     const onClose = vi.fn()
-    render(<ExportModal isOpen={true} onClose={onClose} mapContainerRef={null} />)
+    render(<ExportModal isOpen={true} onClose={onClose} mapContainerRef={{ current: null }} />)
     fireEvent.click(screen.getByLabelText('关闭'))
     expect(onClose).toHaveBeenCalled()
   })
@@ -42,7 +42,7 @@ describe('ExportModal', () => {
   it('triggers download on clicking download button', async () => {
     const onClose = vi.fn()
     const { toPng } = await import('html-to-image')
-    render(<ExportModal isOpen={true} onClose={onClose} mapContainerRef={null} />)
+    render(<ExportModal isOpen={true} onClose={onClose} mapContainerRef={{ current: null }} />)
     fireEvent.click(screen.getByText('下载图片'))
     await waitFor(() => {
       expect(toPng).toHaveBeenCalled()

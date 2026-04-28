@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, it, expect, vi } from 'vitest'
 import { batchGeocode, planDrivingRouteForDay } from './amap-service'
+import type { AMapNamespace } from './amap-service'
 
 describe('batchGeocode', () => {
   it('returns coordinates for successful geocoding and null for failures', async () => {
@@ -12,7 +13,7 @@ describe('batchGeocode', () => {
       Geocoder: vi.fn(function () {
         return mockGeocoder
       }),
-    } as unknown as typeof AMap
+    } as unknown as AMapNamespace
 
     mockGeocoder.getLocation
       .mockImplementationOnce((_address: string, callback: (status: string, result: any) => void) => {
@@ -62,7 +63,7 @@ describe('batchGeocode', () => {
   it('returns an empty array when locations is empty', async () => {
     const MockAMap = {
       Geocoder: vi.fn(function () { return {} }),
-    } as unknown as typeof AMap
+    } as unknown as AMapNamespace
 
     const results = await batchGeocode(MockAMap, [])
     expect(results).toEqual([])
@@ -96,12 +97,13 @@ describe('planDrivingRouteForDay', () => {
           ),
         }
       }),
-      Polyline: vi.fn(function (_path: any, options: any) {
-        Object.assign(mockPolyline, options)
+      Polyline: vi.fn(function (pathOrOpts: any, options?: any) {
+        const opts = options !== undefined ? options : pathOrOpts
+        Object.assign(mockPolyline, opts)
         return mockPolyline
       }),
       DrivingPolicy: { LEAST_TIME: 0 },
-    } as unknown as typeof AMap
+    } as unknown as AMapNamespace
 
     const points: Array<[number, number]> = [
       [116.4, 39.9],
@@ -112,16 +114,16 @@ describe('planDrivingRouteForDay', () => {
 
     expect(polylines).toHaveLength(2)
     expect(MockAMap.Polyline).toHaveBeenCalledWith(
+      expect.any(Array),
       expect.objectContaining({
-        path: expect.any(Array),
         strokeColor: '#ffffff',
         strokeWeight: 9,
         strokeOpacity: 0.85,
       })
     )
     expect(MockAMap.Polyline).toHaveBeenCalledWith(
+      expect.any(Array),
       expect.objectContaining({
-        path: expect.any(Array),
         strokeColor: '#10B981',
         strokeWeight: 5,
         strokeOpacity: 0.95,
@@ -130,7 +132,7 @@ describe('planDrivingRouteForDay', () => {
   })
 
   it('returns empty array when points length is less than 2', async () => {
-    const MockAMap = {} as unknown as typeof AMap
+    const MockAMap = {} as unknown as AMapNamespace
     const mockMap = {} as unknown as AMap.Map
     const result = await planDrivingRouteForDay(MockAMap, mockMap, [[116.4, 39.9]], '#2563EB')
     expect(result).toEqual([])
