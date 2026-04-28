@@ -20,7 +20,7 @@ interface HistoryState {
     extractedLocations: ExtractedLocation[]
     selectedDay: number | null
     confirmationStatus: 'confirmed'
-    confirmedLocations: null
+    confirmedLocations: ExtractedLocation[]
   }
 }
 
@@ -77,7 +77,7 @@ export const useHistoryStore = create<HistoryState>()(
         extractedLocations: entry.extractedLocations,
         selectedDay: entry.selectedDay,
         confirmationStatus: 'confirmed',
-        confirmedLocations: null,
+        confirmedLocations: entry.extractedLocations,
       }),
     }),
     {

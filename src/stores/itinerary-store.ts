@@ -11,16 +11,12 @@ export interface ItineraryActions {
   resetExtraction: () => void
   updateLocationName: (id: string, name: string) => void
   deleteLocation: (id: string) => void
-  reorderLocations: (locations: ExtractedLocation[]) => void
   updateLocationOrderAfterDrag: (locations: ExtractedLocation[]) => void
-  reassignLocationDay: (id: string, day: number) => void
   setSelectedDay: (day: number | null) => void
   confirmLocations: () => void
-  resetConfirmation: () => void
   setAmapKey: (key: string) => void
   setAmapSecurityCode: (code: string) => void
   setApiKey: (key: string) => void
-  setActiveHistoryId: (id: string | null) => void
   setFocusedLocationId: (id: string | null) => void
 }
 
@@ -105,23 +101,9 @@ export const useItineraryStore = create<State>()(
           return { extractedLocations: next }
         }),
 
-      reorderLocations: (locations: ExtractedLocation[]) =>
-        set({
-          extractedLocations: locations.map((loc, i) => ({ ...loc, order: i + 1 })),
-        }),
-
       updateLocationOrderAfterDrag: (locations: ExtractedLocation[]) =>
         set({
           extractedLocations: locations.map((loc, i) => ({ ...loc, order: i + 1 })),
-        }),
-
-      reassignLocationDay: (id: string, day: number) =>
-        set((state) => {
-          if (!state.extractedLocations) return state
-          const next = state.extractedLocations.map((loc) =>
-            loc.id === id ? { ...loc, day } : loc
-          )
-          return { extractedLocations: next }
         }),
 
       setSelectedDay: (day: number | null) => set({ selectedDay: day }),
@@ -132,19 +114,11 @@ export const useItineraryStore = create<State>()(
           confirmedLocations: state.extractedLocations,
         })),
 
-      resetConfirmation: () =>
-        set({
-          confirmationStatus: 'idle',
-          confirmedLocations: null,
-        }),
-
       setAmapKey: (key: string) => set({ amapKey: key }),
 
       setAmapSecurityCode: (code: string) => set({ amapSecurityCode: code }),
 
       setApiKey: (key: string) => set({ apiKey: key }),
-
-      setActiveHistoryId: (id: string | null) => set({ activeHistoryId: id }),
 
       setFocusedLocationId: (id: string | null) => set({ focusedLocationId: id }),
     }),
@@ -160,6 +134,7 @@ export const useItineraryStore = create<State>()(
         apiKey: state.apiKey,
         confirmationStatus: state.confirmationStatus,
         confirmedLocations: state.confirmedLocations,
+        selectedDay: state.selectedDay,
         activeHistoryId: state.activeHistoryId,
         focusedLocationId: state.focusedLocationId,
       }),

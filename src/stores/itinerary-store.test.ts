@@ -96,30 +96,6 @@ describe('useItineraryStore', () => {
     expect(locations![1].order).toBe(2)
   })
 
-  it('reorderLocations updates the array and recalculates order', () => {
-    useItineraryStore.setState({
-      extractedLocations: [
-        { id: 'loc-1', name: '大理古城', order: 1, day: 1, region: '云南大理' },
-        { id: 'loc-2', name: '洱海', order: 2, day: 1, region: '云南大理' },
-        { id: 'loc-3', name: '丽江古城', order: 3, day: 2, region: '云南丽江' },
-      ],
-    })
-    const reordered = [
-      { id: 'loc-3', name: '丽江古城', order: 3, day: 2, region: '云南丽江' },
-      { id: 'loc-1', name: '大理古城', order: 1, day: 1, region: '云南大理' },
-      { id: 'loc-2', name: '洱海', order: 2, day: 1, region: '云南大理' },
-    ]
-    useItineraryStore.getState().reorderLocations(reordered)
-    const locations = useItineraryStore.getState().extractedLocations
-    expect(locations).toHaveLength(3)
-    expect(locations![0].id).toBe('loc-3')
-    expect(locations![0].order).toBe(1)
-    expect(locations![1].id).toBe('loc-1')
-    expect(locations![1].order).toBe(2)
-    expect(locations![2].id).toBe('loc-2')
-    expect(locations![2].order).toBe(3)
-  })
-
   it('confirmLocations sets confirmationStatus to confirmed and copies extractedLocations', () => {
     const locs = [
       { id: 'loc-1', name: '大理古城', order: 1, day: 1, region: '云南大理' },
@@ -129,22 +105,6 @@ describe('useItineraryStore', () => {
     const state = useItineraryStore.getState()
     expect(state.confirmationStatus).toBe('confirmed')
     expect(state.confirmedLocations).toEqual(locs)
-  })
-
-  it('resetConfirmation returns confirmationStatus to idle and clears confirmedLocations', () => {
-    const locs = [
-      { id: 'loc-1', name: '大理古城', order: 1, day: 1, region: '云南大理' },
-    ]
-    useItineraryStore.setState({
-      extractedLocations: locs,
-      confirmationStatus: 'confirmed',
-      confirmedLocations: locs,
-    })
-    useItineraryStore.getState().resetConfirmation()
-    const state = useItineraryStore.getState()
-    expect(state.confirmationStatus).toBe('idle')
-    expect(state.confirmedLocations).toBeNull()
-    expect(state.extractedLocations).toEqual(locs)
   })
 
   it('setAmapKey updates amapKey', () => {
@@ -162,32 +122,6 @@ describe('useItineraryStore', () => {
     expect(useItineraryStore.getState().selectedDay).toBe(2)
     useItineraryStore.getState().setSelectedDay(null)
     expect(useItineraryStore.getState().selectedDay).toBeNull()
-  })
-
-  it('reassignLocationDay changes the day for a given id', () => {
-    useItineraryStore.setState({
-      extractedLocations: [
-        { id: 'loc-1', name: '大理古城', order: 1, day: 1, region: '云南大理' },
-        { id: 'loc-2', name: '洱海', order: 2, day: 1, region: '云南大理' },
-      ],
-    })
-    useItineraryStore.getState().reassignLocationDay('loc-2', 3)
-    const locations = useItineraryStore.getState().extractedLocations
-    expect(locations).toHaveLength(2)
-    expect(locations![0].day).toBe(1)
-    expect(locations![1].day).toBe(3)
-  })
-
-  it('reassignLocationDay returns unchanged state when location not found', () => {
-    useItineraryStore.setState({
-      extractedLocations: [
-        { id: 'loc-1', name: '大理古城', order: 1, day: 1, region: '云南大理' },
-      ],
-    })
-    useItineraryStore.getState().reassignLocationDay('nonexistent', 2)
-    const locations = useItineraryStore.getState().extractedLocations
-    expect(locations).toHaveLength(1)
-    expect(locations![0].day).toBe(1)
   })
 
   it('updateLocationOrderAfterDrag updates order from 1..N', () => {

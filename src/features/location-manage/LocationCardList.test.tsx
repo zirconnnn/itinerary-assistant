@@ -6,7 +6,6 @@ import type { ExtractedLocation } from '../../types'
 const mockUpdateName = vi.fn()
 const mockDelete = vi.fn()
 const mockUpdateAfterDrag = vi.fn()
-const mockReassignDay = vi.fn()
 
 vi.mock('../../stores/itinerary-store', () => ({
   useItineraryStore: vi.fn((selector: any) =>
@@ -19,7 +18,6 @@ vi.mock('../../stores/itinerary-store', () => ({
       updateLocationName: mockUpdateName,
       deleteLocation: mockDelete,
       updateLocationOrderAfterDrag: mockUpdateAfterDrag,
-      reassignLocationDay: mockReassignDay,
     })
   ),
 }))
