@@ -158,14 +158,16 @@ function addRoutePolylines(
   path: Array<[number, number]>,
   color: string
 ): AMap.Polyline[] {
-  const outlinePolyline = new AMap.Polyline(path, {
+  const outlinePolyline = new AMap.Polyline({
+    path,
     strokeColor: '#ffffff',
     strokeWeight: 9,
     strokeOpacity: 0.85,
     lineJoin: 'round',
     lineCap: 'round',
   })
-  const mainPolyline = new AMap.Polyline(path, {
+  const mainPolyline = new AMap.Polyline({
+    path,
     strokeColor: color,
     strokeWeight: 5,
     strokeOpacity: 0.95,
@@ -220,14 +222,16 @@ function addDirectLinePolylines(
   color: string
 ): AMap.Polyline[] {
   const path = [start, end]
-  const outline = new AMap.Polyline(path, {
+  const outline = new AMap.Polyline({
+    path,
     strokeColor: '#ffffff',
     strokeWeight: 11,
     strokeOpacity: 0.9,
     lineJoin: 'round',
     lineCap: 'round',
   })
-  const main = new AMap.Polyline(path, {
+  const main = new AMap.Polyline({
+    path,
     strokeColor: color,
     strokeWeight: 6,
     strokeOpacity: 0.75,

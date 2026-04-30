@@ -41,17 +41,6 @@ declare namespace AMap {
     }): void;
   }
   interface PolylineConstructor {
-    new (
-      path: Array<LngLat | [number, number]>,
-      options?: {
-        strokeColor?: string;
-        strokeWeight?: number;
-        strokeOpacity?: number;
-        lineJoin?: 'miter' | 'round' | 'bevel';
-        lineCap?: 'butt' | 'round' | 'square';
-        showDir?: boolean;
-      }
-    ): Polyline;
     new (options: {
       path: Array<LngLat | [number, number]>;
       strokeColor?: string;

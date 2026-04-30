@@ -97,9 +97,8 @@ describe('planDrivingRouteForDay', () => {
           ),
         }
       }),
-      Polyline: vi.fn(function (pathOrOpts: any, options?: any) {
-        const opts = options !== undefined ? options : pathOrOpts
-        Object.assign(mockPolyline, opts)
+      Polyline: vi.fn(function (options: any) {
+        Object.assign(mockPolyline, options)
         return mockPolyline
       }),
       DrivingPolicy: { LEAST_TIME: 0 },
@@ -114,16 +113,16 @@ describe('planDrivingRouteForDay', () => {
 
     expect(polylines).toHaveLength(2)
     expect(MockAMap.Polyline).toHaveBeenCalledWith(
-      expect.any(Array),
       expect.objectContaining({
+        path: expect.any(Array),
         strokeColor: '#ffffff',
         strokeWeight: 9,
         strokeOpacity: 0.85,
       })
     )
     expect(MockAMap.Polyline).toHaveBeenCalledWith(
-      expect.any(Array),
       expect.objectContaining({
+        path: expect.any(Array),
         strokeColor: '#10B981',
         strokeWeight: 5,
         strokeOpacity: 0.95,
