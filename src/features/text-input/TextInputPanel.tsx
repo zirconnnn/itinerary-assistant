@@ -1,4 +1,5 @@
-import { Loader2 } from 'lucide-react'
+import { Loader2, AlertCircle, RotateCcw } from 'lucide-react'
+import { classifyLlmError } from '../../services/llm/errors'
 import { useItineraryStore } from '../../stores/itinerary-store'
 import { ProviderSelector } from '../llm-extract/ProviderSelector'
 import { ApiKeyInput } from '../llm-extract/ApiKeyInput'
@@ -104,6 +105,35 @@ export function TextInputPanel({ onExtractSuccess }: TextInputPanelProps) {
       </div>
 
       <div className="sticky bottom-0 -mx-4 mt-2 border-t border-gray-100 bg-white px-4 py-3">
+        {isError && extractionError && (
+          <div className="mb-3 rounded-xl border border-red-200 bg-red-50 p-3">
+            <div className="flex items-start gap-3">
+              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-500" />
+              <div className="flex-1 min-w-0">
+                {(() => {
+                  const friendly = classifyLlmError(extractionError, selectedProvider)
+                  return (
+                    <>
+                      <p className="text-sm font-semibold text-red-700">{friendly.title}</p>
+                      <p className="mt-1 text-sm text-red-600">{friendly.message}</p>
+                      {friendly.action && (
+                        <p className="mt-1.5 text-sm text-red-500">{friendly.action}</p>
+                      )}
+                    </>
+                  )
+                })()}
+              </div>
+              <button
+                type="button"
+                onClick={handleExtract}
+                className="shrink-0 flex items-center gap-1 rounded-lg bg-red-100 px-3 py-1.5 text-sm font-semibold text-red-700 hover:bg-red-200 transition-colors"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                重试
+              </button>
+            </div>
+          </div>
+        )}
         <button
           type="button"
           disabled={!canExtract || isExtracting}
@@ -118,12 +148,6 @@ export function TextInputPanel({ onExtractSuccess }: TextInputPanelProps) {
           {isExtracting ? '提取中...' : '提取地点'}
         </button>
       </div>
-
-      {isError && (
-        <p className="text-sm text-[#DC2626]">
-          提取失败：{extractionError}。请检查 API Key 和网络连接后重试。
-        </p>
-      )}
 
       {isExtracting && (
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-[#F9FAFB]/90">

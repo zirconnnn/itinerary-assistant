@@ -3,6 +3,7 @@ import { openaiDriver } from './openai'
 import { moonshotDriver } from './moonshot'
 import { minimaxDriver } from './minimax'
 import { zhipuDriver } from './zhipu'
+import { classifyLlmError } from './errors'
 import type { ExtractedLocation, LlmProvider, RawExtractedLocation } from '../../types'
 
 export const llmDrivers = {
@@ -120,8 +121,18 @@ function postProcessLocations(text: string, raw: RawExtractedLocation[]): RawExt
 
 export async function extractLocations(text: string, provider: LlmProvider, apiKey: string): Promise<ExtractedLocation[]> {
   const driver = llmDrivers[provider]
-  if (!driver) throw new Error(`Unsupported provider: ${provider}`)
-  const raw = await driver.extractLocations(text, apiKey)
-  const processed = postProcessLocations(text, raw)
-  return processed.map((loc) => ({ ...loc, id: crypto.randomUUID() }))
+  if (!driver) {
+    const err = new Error(`Unsupported provider: ${provider}`)
+    ;(err as any).__friendly = classifyLlmError(err, provider)
+    throw err
+  }
+  try {
+    const raw = await driver.extractLocations(text, apiKey)
+    const processed = postProcessLocations(text, raw)
+    return processed.map((loc) => ({ ...loc, id: crypto.randomUUID() }))
+  } catch (rawErr) {
+    const err = rawErr instanceof Error ? rawErr : new Error(String(rawErr))
+    ;(err as any).__friendly = classifyLlmError(err, provider)
+    throw err
+  }
 }

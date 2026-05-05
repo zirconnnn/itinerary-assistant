@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Map as MapIcon, Loader2 } from 'lucide-react'
+import { Map as MapIcon, Loader2, AlertCircle } from 'lucide-react'
+import { classifyMapError } from '../../services/llm/errors'
 import { useItineraryStore } from '../../stores/itinerary-store'
 import { initMap, cleanupMap, batchGeocode, planDrivingRouteForDay, OUTLINE_FLAG, DIRECT_FLAG } from '../../services/map/amap-service'
 import { getDayColor } from '../../lib/day-colors'
@@ -333,16 +334,23 @@ export const MapView = forwardRef<HTMLDivElement, MapViewProps>(({ onMarkerClick
       )}
 
       {status === 'error' && (
-        <>
-          <div className="absolute left-4 right-4 top-4 z-10 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-600">
-            {errorMessage}
-          </div>
-          {showSegmentWarning && (
-            <div className="absolute right-4 top-16 z-10 rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs text-blue-600">
-              地点较多，路线已自动分段规划
-            </div>
-          )}
-        </>
+        <div className="absolute left-4 right-4 top-4 z-10 rounded-xl border border-red-200 bg-red-50 p-4 shadow-sm">
+          {(() => {
+            const friendly = classifyMapError(errorMessage)
+            return (
+              <div className="flex items-start gap-3">
+                <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-500" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-red-700">{friendly.title}</p>
+                  <p className="mt-1 text-sm text-red-600">{friendly.message}</p>
+                  {friendly.action && (
+                    <p className="mt-2 text-sm text-red-500">{friendly.action}</p>
+                  )}
+                </div>
+              </div>
+            )
+          })()}
+        </div>
       )}
 
       {status !== 'error' && showSegmentWarning && (
